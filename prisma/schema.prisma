@@ -1,0 +1,263 @@
+// prisma/schema.prisma
+// NotesSphere - SQLite-compatible Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// ─────────────────────────────────────────────
+// CORE MODELS
+// ─────────────────────────────────────────────
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  passwordHash     String
+  name             String
+  role             String    @default("STUDENT")
+  institution      String?
+  bio              String?
+  avatarUrl        String?
+  isActive         Boolean   @default(true)
+  isSuspended      Boolean   @default(false)
+  suspensionReason String?
+  emailVerified    Boolean   @default(false)
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  // Relations
+  uploadedNotes      Note[]             @relation("UploadedNotes")
+  reviewedNotes      Note[]             @relation("ReviewedNotes")
+  ratings            Rating[]
+  comments           Comment[]
+  bookmarks          Bookmark[]
+  noteRequests       NoteRequest[]      @relation("RequestedBy")
+  fulfilledRequests  NoteRequest[]      @relation("FulfilledBy")
+  auditLogs          AuditLog[]         @relation("AuditUser")
+  notifications      NotificationLog[]
+  notifPreferences   NotificationPreference?
+
+  @@index([email])
+  @@index([role])
+  @@index([isSuspended])
+  @@map("users")
+}
+
+model Subject {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  color       String   @default("#a8f0d6")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  notes     Note[]
+  topicTags TopicTag[]
+
+  @@index([slug])
+  @@map("subjects")
+}
+
+model TopicTag {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String
+  subjectId String
+  createdAt DateTime @default(now())
+
+  subject Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  notes   NoteTag[]
+
+  @@unique([slug, subjectId])
+  @@index([subjectId])
+  @@map("topic_tags")
+}
+
+model Note {
+  id              String     @id @default(cuid())
+  title           String
+  description     String
+  status          String     @default("PENDING_REVIEW")
+  noteType        String     @default("STUDENT_UPLOAD")
+  fileUrl         String
+  fileKey         String     // S3/GCS object key
+  fileName        String
+  fileMimeType    String
+  fileSizeBytes   Int
+  pageCount       Int?
+  downloadCount   Int        @default(0)
+  viewCount       Int        @default(0)
+  isPublic        Boolean    @default(false)
+  rejectionReason String?
+  removalReason   String?
+  shareToken      String?    @unique @default(cuid())
+
+  subjectId  String
+  uploaderId String
+  reviewerId String?
+
+  reviewedAt  DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  subject   Subject  @relation(fields: [subjectId], references: [id])
+  uploader  User     @relation("UploadedNotes", fields: [uploaderId], references: [id])
+  reviewer  User?    @relation("ReviewedNotes", fields: [reviewerId], references: [id])
+
+  tags      NoteTag[]
+  ratings   Rating[]
+  comments  Comment[]
+  bookmarks Bookmark[]
+
+  @@index([status])
+  @@index([uploaderId])
+  @@index([subjectId])
+  @@index([noteType])
+  @@index([isPublic])
+  @@index([shareToken])
+  @@map("notes")
+}
+
+model NoteTag {
+  noteId     String
+  topicTagId String
+
+  note     Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  topicTag TopicTag @relation(fields: [topicTagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, topicTagId])
+  @@map("note_tags")
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  stars     Int      // 1–5
+  noteId    String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, userId])
+  @@index([noteId])
+  @@map("ratings")
+}
+
+model Comment {
+  id          String   @id @default(cuid())
+  text        String
+  isTeacher   Boolean  @default(false) // teacher feedback visually distinct
+  noteId      String
+  authorId    String
+  parentId    String?  // for threaded replies
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  note    Note      @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  author  User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("Replies", fields: [parentId], references: [id])
+  replies Comment[] @relation("Replies")
+
+  @@index([noteId])
+  @@index([authorId])
+  @@map("comments")
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  noteId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, userId])
+  @@index([userId])
+  @@map("bookmarks")
+}
+
+model NoteRequest {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  status      String        @default("OPEN")
+  voteCount   Int           @default(0)
+  subjectId   String?
+  requestedById String
+  fulfilledById String?
+  fulfilledNoteId String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  requestedBy User  @relation("RequestedBy", fields: [requestedById], references: [id])
+  fulfilledBy User? @relation("FulfilledBy", fields: [fulfilledById], references: [id])
+
+  @@index([status])
+  @@index([requestedById])
+  @@map("note_requests")
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  action     String
+  entityType String?     // "note" | "user" | "comment" etc.
+  entityId   String?
+  metadata   String?     // stored as stringified JSON in SQLite
+  ipAddress  String?
+  userAgent  String?
+  userId     String?
+  createdAt  DateTime    @default(now())
+
+  user User? @relation("AuditUser", fields: [userId], references: [id])
+
+  @@index([action])
+  @@index([userId])
+  @@index([entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  type      String   // "approval" | "rejection" | "comment" | "download" etc.
+  title     String
+  body      String
+  isRead    Boolean  @default(false)
+  userId    String
+  metadata  String?  // stored as stringified JSON in SQLite
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@map("notification_logs")
+}
+
+model NotificationPreference {
+  id                   String  @id @default(cuid())
+  userId               String  @unique
+  emailOnApproval      Boolean @default(true)
+  emailOnRejection     Boolean @default(true)
+  emailOnComment       Boolean @default(true)
+  emailOnDownload      Boolean @default(false)
+  weeklyDigest         Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}

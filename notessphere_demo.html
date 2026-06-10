@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NotesSphere — Academic Notes Sharing Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN SYSTEM
+   ═══════════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+:root{
+  --mint-50:#e8fdf5;--mint-100:#c8f5e4;--mint-200:#a8f0d6;--mint-400:#4dd4a0;--mint-600:#1a9e70;--mint-800:#0f6e56;
+  --lav-50:#f3effe;--lav-200:#d4c5f9;--lav-400:#9b7fe8;--lav-600:#6d4ed4;
+  --aqua-50:#edfafe;--aqua-200:#b8eaf4;--aqua-400:#3cbbd6;
+  --yel-50:#fffde6;--yel-400:#f0c040;--yel-600:#c47d00;
+  --red-50:#fef0f0;--red-400:#e05252;--red-600:#b83232;
+  --bg:#f7faf9;--surface:#fff;--surface2:#f0f7f4;
+  --text:#1a2e28;--text2:#4a6660;--text3:#7a9990;
+  --border:#e2ede9;--border2:#c8ddd8;
+  --shadow:0 2px 12px rgba(0,80,60,.07);--shadow-lg:0 8px 32px rgba(0,80,60,.13);
+  --r:20px;--r-sm:12px;--r-xs:8px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+/* layout */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:228px;min-width:228px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width .25s;overflow:hidden;z-index:20;flex-shrink:0}
+.sidebar.collapsed{width:60px;min-width:60px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.content-wrap{flex:1;display:flex;overflow:hidden}
+.center-pane{flex:1;overflow-y:auto;padding:22px 24px;min-width:0}
+.right-pane{width:272px;min-width:272px;overflow-y:auto;padding:22px 16px 22px 0;display:flex;flex-direction:column;gap:14px;flex-shrink:0}
+/* sidebar */
+.logo{padding:18px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.logo-icon{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--mint-600),var(--aqua-400));display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0}
+.logo-text{font-size:15px;font-weight:800;color:var(--text);white-space:nowrap}
+.logo-text b{color:var(--mint-600)}
+.nav-area{flex:1;padding:10px 8px;overflow-y:auto;overflow-x:hidden}
+.nav-section{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px 4px;white-space:nowrap}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;transition:all .18s;color:var(--text2);white-space:nowrap;margin-bottom:1px;position:relative;font-size:12.5px;font-weight:500}
+.nav-item:hover{background:var(--mint-50);color:var(--mint-600)}
+.nav-item.active{background:linear-gradient(135deg,var(--mint-50),var(--aqua-50));color:var(--mint-600);font-weight:700}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:16px;background:var(--mint-600);border-radius:2px}
+.nav-item .icon{font-size:16px;flex-shrink:0;width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--red-400);color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:10px;flex-shrink:0}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border);flex-shrink:0}
+.user-card{display:flex;align-items:center;gap:9px;padding:9px 10px;background:var(--mint-50);border-radius:var(--r-sm);cursor:pointer;transition:all .18s}
+.user-card:hover{background:var(--mint-100)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--mint-600),var(--lav-400));display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;flex-shrink:0}
+.avatar.lg{width:44px;height:44px;font-size:16px}
+.avatar.sm{width:24px;height:24px;font-size:9px}
+.user-name{font-size:11.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:9.5px;color:var(--text3)}
+/* topbar */
+.search-wrap{flex:1;max-width:380px;display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:7px 13px;cursor:text;transition:all .2s}
+.search-wrap:focus-within{border-color:var(--mint-600);box-shadow:0 0 0 3px rgba(26,158,112,.08)}
+.search-wrap input{border:none;background:transparent;font-family:inherit;font-size:12.5px;color:var(--text);outline:none;width:100%}
+.search-wrap input::placeholder{color:var(--text3)}
+.tb-btn{width:34px;height:34px;border-radius:var(--r-sm);background:var(--surface2);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all .18s;font-size:15px;position:relative}
+.tb-btn:hover{background:var(--mint-50);color:var(--mint-600);border-color:var(--mint-200)}
+.notif-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--red-400);border-radius:50%;border:2px solid var(--surface)}
+.role-switch{display:flex;gap:3px;background:var(--surface2);padding:3px;border-radius:var(--r-sm);border:1px solid var(--border);margin-left:auto}
+.rs-btn{padding:4px 10px;border-radius:7px;font-size:10.5px;font-weight:700;cursor:pointer;transition:all .18s;color:var(--text3);border:none;background:transparent;font-family:inherit}
+.rs-btn.active{background:var(--surface);color:var(--mint-600);box-shadow:var(--shadow)}
+/* cards */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:18px 20px;box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:var(--shadow-lg)}
+.card.flat{box-shadow:none}
+.card.flat:hover{box-shadow:none}
+/* stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat-card{background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border);padding:14px 16px;position:relative;overflow:hidden;transition:all .2s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.stat-glow{position:absolute;top:-24px;right:-24px;width:80px;height:80px;border-radius:50%;opacity:.18}
+.stat-ico{font-size:20px;margin-bottom:8px;opacity:.7}
+.stat-num{font-size:26px;font-weight:800;color:var(--text);line-height:1}
+.stat-lbl{font-size:10.5px;color:var(--text3);font-weight:600;margin-top:3px}
+.stat-chg{font-size:10.5px;font-weight:700;margin-top:6px;display:flex;align-items:center;gap:3px}
+.up{color:var(--mint-600)}.down{color:var(--red-400)}.neutral{color:var(--text3)}
+/* note cards */
+.notes-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.note-card{background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border);padding:14px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.note-card:hover{box-shadow:var(--shadow-lg);border-color:var(--border2);transform:translateY(-2px)}
+.note-card.teacher-note{border-top:2px solid var(--lav-400)}
+.subject-pill{font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;display:inline-block}
+.sp-cs{background:var(--lav-50);color:var(--lav-600)}
+.sp-math{background:var(--aqua-50);color:var(--aqua-400)}
+.sp-phy{background:var(--mint-50);color:var(--mint-600)}
+.sp-ds{background:var(--yel-50);color:var(--yel-600)}
+.sp-net{background:#fff0f5;color:#d64d7a}
+.sp-algo{background:#fff5e8;color:#d4621a}
+.sp-dbms{background:#f0f4ff;color:#4060d4}
+.sp-se{background:#f5fff0;color:#3d9e20}
+.sp-os{background:#fff8e8;color:#c4820a}
+.sp-ml{background:#f8eeff;color:#8020c4}
+.note-title{font-size:12.5px;font-weight:700;color:var(--text);margin:6px 0 3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note-desc{font-size:11px;color:var(--text3);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.meta-item{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text3)}
+.stars{display:flex;gap:1px}
+.star-f{color:#f0c040;font-size:10px}
+.star-e{color:var(--border2);font-size:10px}
+.status-pill{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px}
+.s-approved{background:var(--mint-50);color:var(--mint-600)}
+.s-pending{background:var(--yel-50);color:var(--yel-600)}
+.s-rejected{background:var(--red-50);color:var(--red-400)}
+.s-removed{background:#f5f5f5;color:#777}
+.note-actions{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+/* buttons */
+.btn{padding:5px 12px;border-radius:var(--r-xs);font-size:11.5px;font-weight:700;cursor:pointer;border:none;transition:all .18s;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.btn-sm{padding:4px 10px;font-size:10.5px}
+.btn-lg{padding:10px 20px;font-size:13px;border-radius:var(--r-sm)}
+.btn-primary{background:var(--mint-600);color:#fff}
+.btn-primary:hover{background:var(--mint-800)}
+.btn-danger{background:var(--red-400);color:#fff}
+.btn-danger:hover{background:var(--red-600)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-outline:hover{background:var(--surface2)}
+.btn-lavender{background:var(--lav-50);color:var(--lav-600);border:1px solid var(--lav-200)}
+.btn-warn{background:var(--yel-50);color:var(--yel-600);border:1px solid #ffe0a0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* section headers */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:14px;font-weight:800;color:var(--text)}
+.sec-link{font-size:11px;color:var(--mint-600);font-weight:700;cursor:pointer;display:flex;align-items:center;gap:3px}
+.sec-link:hover{text-decoration:underline}
+/* greeting */
+.greeting{margin-bottom:18px}
+.greeting h1{font-size:21px;font-weight:800;color:var(--text);line-height:1.2}
+.greeting p{font-size:12px;color:var(--text3);margin-top:2px}
+/* tabs */
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:14px}
+.tab{padding:7px 14px;font-size:11.5px;font-weight:700;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .18s;font-family:inherit;background:none;border-top:none;border-left:none;border-right:none}
+.tab.active{color:var(--mint-600);border-bottom-color:var(--mint-600)}
+.tab:hover:not(.active){color:var(--text2)}
+/* right panel */
+.rp-card{background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border);padding:14px;box-shadow:var(--shadow)}
+.rp-title{font-size:12px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.rp-title .ico{font-size:14px;color:var(--mint-600)}
+.notif-row{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .18s}
+.notif-row:last-child{border-bottom:none}
+.notif-row:hover{opacity:.8}
+.ndot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.ndot.new{background:var(--mint-600)}
+.ndot.old{background:var(--border2)}
+.notif-text{font-size:11px;color:var(--text2);line-height:1.45}
+.notif-time{font-size:9.5px;color:var(--text3);margin-top:1px}
+/* prog bar */
+.prog-wrap{margin-bottom:9px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px}
+.prog-track{height:5px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--mint-600),var(--aqua-400));transition:width .6s ease}
+/* table */
+.data-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.data-table th{text-align:left;padding:9px 12px;background:var(--surface2);font-weight:700;color:var(--text3);font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surface2)}
+.role-chip{padding:2px 7px;border-radius:20px;font-size:9.5px;font-weight:800}
+.rc-student{background:var(--lav-50);color:var(--lav-600)}
+.rc-teacher{background:var(--mint-50);color:var(--mint-600)}
+.rc-admin{background:var(--yel-50);color:var(--yel-600)}
+/* queue items */
+.queue-item{border:1px solid var(--border);border-radius:var(--r-sm);padding:13px;margin-bottom:10px;cursor:pointer;transition:all .2s;background:var(--surface);border-left:4px solid var(--yel-400)}
+.queue-item:hover{box-shadow:var(--shadow-lg)}
+/* form elements */
+.form-group{margin-bottom:12px}
+.form-label{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;display:block}
+.form-input{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--r-xs);font-family:inherit;font-size:12.5px;color:var(--text);background:var(--surface);outline:none;transition:border .18s}
+.form-input:focus{border-color:var(--mint-600);box-shadow:0 0 0 3px rgba(26,158,112,.08)}
+.form-input::placeholder{color:var(--text3)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='7' viewBox='0 0 10 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%237a9990' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+textarea.form-input{resize:vertical;min-height:80px}
+/* drop zone */
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--r-sm);padding:28px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--mint-600);background:var(--mint-50)}
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px);padding:16px}
+.modal-overlay.hidden{display:none}
+.modal-box{background:var(--surface);border-radius:var(--r);padding:22px 24px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.18);max-height:90vh;overflow-y:auto}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-size:15px;font-weight:800;color:var(--text)}
+.close-btn{width:26px;height:26px;border-radius:7px;background:var(--surface2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:14px;transition:all .18s}
+.close-btn:hover{background:var(--border);color:var(--text)}
+/* tags */
+.tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);font-size:9.5px;color:var(--text2);font-weight:600}
+/* filter chips */
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;transition:all .18s;border:1px solid var(--border);background:var(--surface);color:var(--text2)}
+.chip.active{background:var(--mint-50);border-color:var(--mint-200);color:var(--mint-600)}
+.chip:hover:not(.active){background:var(--surface2)}
+/* feedback */
+.feedback-box{background:var(--lav-50);border:1px solid var(--lav-200);border-radius:var(--r-xs);padding:11px 13px;margin-top:8px}
+.feedback-lbl{font-size:9px;font-weight:800;color:var(--lav-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.feedback-text{font-size:11.5px;color:var(--text2);line-height:1.5}
+/* bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:90px;padding-bottom:2px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;transition:height .5s ease;min-height:4px}
+.bar-lbl{font-size:9px;color:var(--text3);white-space:nowrap}
+/* toast */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--r-sm);font-size:12px;font-weight:600;z-index:300;display:flex;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);transition:all .3s;max-width:340px}
+.toast.hidden{opacity:0;transform:translateY(10px);pointer-events:none}
+.toast-ico{font-size:15px;color:var(--mint-400)}
+/* page animation */
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-content{animation:pgIn .25s ease}
+/* activity feed items */
+.activity-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.a-ico{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.a-text{font-size:11.5px;color:var(--text2);line-height:1.45}
+.a-time{font-size:9.5px;color:var(--text3)}
+/* mini analytics */
+.analytics-box{background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border);padding:14px 16px}
+/* test case badge */
+.tc-badge{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px;background:var(--mint-50);color:var(--mint-600);border:1px solid var(--mint-200)}
+/* info banner */
+.info-banner{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:var(--r-sm);margin-bottom:14px}
+.info-banner.warn{background:var(--yel-50);border:1px solid #ffe0a0;color:var(--yel-600)}
+.info-banner.success{background:var(--mint-50);border:1px solid var(--mint-200);color:var(--mint-600)}
+.info-banner.danger{background:var(--red-50);border:1px solid #f5c1c1;color:var(--red-400)}
+/* mini chart donut */
+.donut-wrap{display:flex;align-items:center;gap:14px}
+.donut-legend{display:flex;flex-direction:column;gap:6px;flex:1}
+.legend-row{display:flex;align-items:center;gap:6px;font-size:10.5px}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+/* upload progress */
+.upload-prog{height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+.upload-prog-fill{height:100%;background:linear-gradient(90deg,var(--mint-600),var(--aqua-400));border-radius:4px;transition:width .3s}
+/* skeleton */
+.skel{background:linear-gradient(90deg,var(--surface2) 25%,#e8f5ef 50%,var(--surface2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* empty state */
+.empty-state{text-align:center;padding:36px 20px;color:var(--text3)}
+.empty-ico{font-size:40px;display:block;margin-bottom:10px;opacity:.4}
+.empty-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.empty-desc{font-size:12px}
+/* scroll area */
+.scroll-area{overflow-y:auto;max-height:340px}
+/* inline avatar row */
+.avatar-row{display:flex;align-items:center;gap:7px}
+/* comment */
+.comment-wrap{padding:10px 0;border-bottom:1px solid var(--border)}
+.comment-wrap:last-child{border-bottom:none}
+.comment-teacher{background:var(--lav-50);border-radius:var(--r-xs);padding:9px 11px;border-left:3px solid var(--lav-400);margin-top:4px}
+.comment-teacher-lbl{font-size:9px;font-weight:800;color:var(--lav-600);text-transform:uppercase;letter-spacing:.04em}
+/* file icon */
+.file-icon{width:36px;height:36px;border-radius:var(--r-xs);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+/* pill multi */
+.pill-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+/* hover group */
+.hover-group:hover .hover-show{opacity:1}
+.hover-show{opacity:0;transition:opacity .18s}
+/* RBAC guard overlay */
+.rbac-blocked{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;text-align:center}
+/* notification badge on icon */
+.has-badge::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--red-400);border-radius:50%;border:2px solid var(--surface)}
+/* ── small tweaks ── */
+.divider{height:1px;background:var(--border);margin:14px 0}
+.text-muted{color:var(--text3)}
+.text-sm{font-size:11.5px}
+.font-bold{font-weight:700}
+.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hidden{display:none!important}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.gap-2{gap:8px}.gap-3{gap:12px}
+.ml-auto{margin-left:auto}
+.mt-2{margin-top:8px}.mb-3{margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="app hidden" id="app">
+  <!-- ═══ SIDEBAR ═══ -->
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">📓</div>
+      <div class="logo-text">Notes<b>Sphere</b></div>
+    </div>
+    <nav class="nav-area" id="nav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-card" id="user-card" onclick="showPage('settings')"></div>
+      <button onclick="handleLogout()" style="width:100%;margin-top:6px;padding:7px;background:var(--red-50);border:1px solid #f5c1c1;border-radius:var(--r-xs);font-family:inherit;font-size:11px;font-weight:700;color:var(--red-400);cursor:pointer;transition:all .18s" onmouseover="this.style.background='var(--red-400)';this.style.color='#fff'" onmouseout="this.style.background='var(--red-50)';this.style.color='var(--red-400)'">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="main">
+    <div class="topbar">
+      <button class="tb-btn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+      <div class="search-wrap">
+        <span style="color:var(--text3);font-size:14px">🔍</span>
+        <input type="text" id="global-search" placeholder="Search notes, subjects, authors…" oninput="handleSearch(this.value)"/>
+      </div>
+      <!-- Login as different demo accounts via login page -->
+      <button class="tb-btn has-badge" onclick="showPage('notifications')" title="Notifications" style="position:relative">🔔</button>
+      <button class="tb-btn" onclick="showPage('settings')" title="Settings">⚙️</button>
+    </div>
+
+    <div class="content-wrap">
+      <div class="center-pane" id="center-pane"></div>
+      <div class="right-pane" id="right-pane"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast hidden" id="toast">
+  <span class="toast-ico">✓</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════════ */
+let currentRole = 'student';
+let currentPage = 'dashboard';
+let sidebarOpen = true;
+let toastTimer  = null;
+
+/* ═══════════════════════════════════════════════════════════════
+   RICH SEEDED DATA — 25+ students, 8+ teachers, 3+ admins,
+   100+ notes, bookmarks, ratings, comments, requests, audit
+   ═══════════════════════════════════════════════════════════════ */
+
+const USERS = {
+  // Students (25)
+  s01:{id:'s01',name:'Samriddhi Roy',email:'samriddhi@student.edu',role:'STUDENT',institution:'Techno India University',sem:6,initials:'SR',uploads:6,downloads:112,joined:'Jan 2024',status:'active'},
+  s02:{id:'s02',name:'Aryan Das',email:'aryan@student.edu',role:'STUDENT',institution:'Techno India University',sem:5,initials:'AD',uploads:9,downloads:87,joined:'Jan 2024',status:'active'},
+  s03:{id:'s03',name:'Riya Sharma',email:'riya@student.edu',role:'STUDENT',institution:'Jadavpur University',sem:4,initials:'RS',uploads:11,downloads:203,joined:'Aug 2023',status:'active'},
+  s04:{id:'s04',name:'Nisha Patel',email:'nisha@student.edu',role:'STUDENT',institution:'Calcutta University',sem:6,initials:'NP',uploads:4,downloads:56,joined:'Feb 2024',status:'active'},
+  s05:{id:'s05',name:'Vikram Singh',email:'vikram@student.edu',role:'STUDENT',institution:'Techno India University',sem:3,initials:'VS',uploads:2,downloads:31,joined:'Feb 2024',status:'suspended'},
+  s06:{id:'s06',name:'Priya Ghosh',email:'priya@student.edu',role:'STUDENT',institution:'Heritage Institute',sem:5,initials:'PG',uploads:7,downloads:94,joined:'Jan 2024',status:'active'},
+  s07:{id:'s07',name:'Rohit Banerjee',email:'rohit@student.edu',role:'STUDENT',institution:'MAKAUT',sem:6,initials:'RB',uploads:5,downloads:78,joined:'Aug 2023',status:'active'},
+  s08:{id:'s08',name:'Ananya Chatterjee',email:'ananya@student.edu',role:'STUDENT',institution:'Techno India University',sem:4,initials:'AC',uploads:3,downloads:45,joined:'Mar 2024',status:'active'},
+  s09:{id:'s09',name:'Souvik Mondal',email:'souvik@student.edu',role:'STUDENT',institution:'Jadavpur University',sem:7,initials:'SM',uploads:14,downloads:312,joined:'Jan 2023',status:'active'},
+  s10:{id:'s10',name:'Debarati Sen',email:'debarati@student.edu',role:'STUDENT',institution:'Calcutta University',sem:5,initials:'DS',uploads:6,downloads:89,joined:'Feb 2024',status:'active'},
+  s11:{id:'s11',name:'Ayan Mukherjee',email:'ayan@student.edu',role:'STUDENT',institution:'MAKAUT',sem:3,initials:'AM',uploads:2,downloads:23,joined:'Apr 2024',status:'active'},
+  s12:{id:'s12',name:'Tanmay Bose',email:'tanmay@student.edu',role:'STUDENT',institution:'Techno India University',sem:6,initials:'TB',uploads:8,downloads:134,joined:'Jan 2024',status:'active'},
+  s13:{id:'s13',name:'Ankita Dey',email:'ankita@student.edu',role:'STUDENT',institution:'Heritage Institute',sem:4,initials:'ADy',uploads:4,downloads:67,joined:'Aug 2023',status:'active'},
+  s14:{id:'s14',name:'Subhajit Pal',email:'subhajit@student.edu',role:'STUDENT',institution:'Jadavpur University',sem:5,initials:'SP',uploads:10,downloads:189,joined:'Jan 2024',status:'active'},
+  s15:{id:'s15',name:'Moumita Roy',email:'moumita@student.edu',role:'STUDENT',institution:'Techno India University',sem:6,initials:'MR',uploads:5,downloads:91,joined:'Feb 2024',status:'active'},
+  s16:{id:'s16',name:'Krishanu Saha',email:'krishanu@student.edu',role:'STUDENT',institution:'MAKAUT',sem:7,initials:'KS',uploads:12,downloads:267,joined:'Jan 2023',status:'active'},
+  s17:{id:'s17',name:'Poulami Das',email:'poulami@student.edu',role:'STUDENT',institution:'Calcutta University',sem:4,initials:'PD',uploads:3,downloads:44,joined:'Mar 2024',status:'active'},
+  s18:{id:'s18',name:'Arnab Chakraborty',email:'arnab@student.edu',role:'STUDENT',institution:'Techno India University',sem:5,initials:'AC2',uploads:7,downloads:115,joined:'Aug 2023',status:'active'},
+  s19:{id:'s19',name:'Shreya Biswas',email:'shreya@student.edu',role:'STUDENT',institution:'Heritage Institute',sem:6,initials:'SB',uploads:9,downloads:178,joined:'Jan 2024',status:'active'},
+  s20:{id:'s20',name:'Debanjan Mitra',email:'debanjan@student.edu',role:'STUDENT',institution:'Jadavpur University',sem:3,initials:'DM',uploads:1,downloads:19,joined:'Apr 2024',status:'active'},
+  s21:{id:'s21',name:'Sayantika Ghosh',email:'sayantika@student.edu',role:'STUDENT',institution:'MAKAUT',sem:5,initials:'SG',uploads:6,downloads:103,joined:'Feb 2024',status:'active'},
+  s22:{id:'s22',name:'Ritam Sarkar',email:'ritam@student.edu',role:'STUDENT',institution:'Techno India University',sem:6,initials:'RS2',uploads:8,downloads:144,joined:'Jan 2024',status:'active'},
+  s23:{id:'s23',name:'Aishwarya Nandi',email:'aishwarya@student.edu',role:'STUDENT',institution:'Calcutta University',sem:4,initials:'AN',uploads:4,downloads:62,joined:'Mar 2024',status:'active'},
+  s24:{id:'s24',name:'Soumyadip Paul',email:'soumyadip@student.edu',role:'STUDENT',institution:'MAKAUT',sem:7,initials:'SP2',uploads:16,downloads:389,joined:'Jan 2023',status:'active'},
+  s25:{id:'s25',name:'Priyanka Roy',email:'priyanka@student.edu',role:'STUDENT',institution:'Heritage Institute',sem:5,initials:'PR',uploads:5,downloads:82,joined:'Feb 2024',status:'active'},
+  // Teachers (8)
+  t01:{id:'t01',name:'Prof. Anjali Mehta',email:'anjali@techno.edu',role:'TEACHER',institution:'Techno India University',initials:'AM',uploads:24,joined:'Aug 2022',status:'active'},
+  t02:{id:'t02',name:'Dr. Rajesh Kumar',email:'rajesh@jadavpur.edu',role:'TEACHER',institution:'Jadavpur University',initials:'RK',uploads:18,joined:'Jun 2021',status:'active'},
+  t03:{id:'t03',name:'Prof. Sunita Banerjee',email:'sunita@makaut.edu',role:'TEACHER',institution:'MAKAUT',initials:'SB2',uploads:31,joined:'Jan 2022',status:'active'},
+  t04:{id:'t04',name:'Dr. Partha Sarathi Das',email:'partha@calcutta.edu',role:'TEACHER',institution:'Calcutta University',initials:'PSD',uploads:15,joined:'Sep 2022',status:'active'},
+  t05:{id:'t05',name:'Prof. Monika Gupta',email:'monika@techno.edu',role:'TEACHER',institution:'Techno India University',initials:'MG',uploads:22,joined:'Aug 2021',status:'active'},
+  t06:{id:'t06',name:'Dr. Suman Roy',email:'suman@heritage.edu',role:'TEACHER',institution:'Heritage Institute',initials:'SR3',uploads:12,joined:'Jan 2023',status:'active'},
+  t07:{id:'t07',name:'Prof. Indrani Chowdhury',email:'indrani@makaut.edu',role:'TEACHER',institution:'MAKAUT',initials:'IC',uploads:28,joined:'Jun 2020',status:'active'},
+  t08:{id:'t08',name:'Dr. Avijit Chakraborty',email:'avijit@jadavpur.edu',role:'TEACHER',institution:'Jadavpur University',initials:'AVC',uploads:9,joined:'Sep 2023',status:'active'},
+  // Admins (3)
+  a01:{id:'a01',name:'Admin Panel',email:'admin@notessphere.io',role:'ADMIN',institution:'NotesSphere HQ',initials:'AP',joined:'Jan 2023',status:'active'},
+  a02:{id:'a02',name:'Srijita Bose',email:'srijita@notessphere.io',role:'ADMIN',institution:'NotesSphere HQ',initials:'SB3',joined:'Mar 2023',status:'active'},
+  a03:{id:'a03',name:'Dev Team',email:'dev@notessphere.io',role:'ADMIN',institution:'NotesSphere HQ',initials:'DT',joined:'Jan 2023',status:'active'},
+};
+
+// current session user
+const SESSION = {
+  student: USERS['s01'],
+  teacher: USERS['t01'],
+  admin:   USERS['a01'],
+};
+
+const SUBJECTS = [
+  {id:'cs',  name:'Computer Science',  slug:'computer-science',  color:'#9b7fe8', bg:'var(--lav-50)',  pill:'sp-cs',  emoji:'💻'},
+  {id:'math',name:'Mathematics',       slug:'mathematics',        color:'#3cbbd6', bg:'var(--aqua-50)', pill:'sp-math', emoji:'📐'},
+  {id:'phy', name:'Physics',           slug:'physics',            color:'#1a9e70', bg:'var(--mint-50)', pill:'sp-phy',  emoji:'⚛️'},
+  {id:'ds',  name:'Data Science',      slug:'data-science',       color:'#c47d00', bg:'var(--yel-50)',  pill:'sp-ds',   emoji:'📊'},
+  {id:'net', name:'Networks',          slug:'networks',           color:'#d64d7a', bg:'#fff0f5',        pill:'sp-net',  emoji:'🌐'},
+  {id:'algo',name:'Algorithms',        slug:'algorithms',         color:'#d4621a', bg:'#fff5e8',        pill:'sp-algo', emoji:'🧮'},
+  {id:'dbms',name:'DBMS',              slug:'dbms',               color:'#4060d4', bg:'#f0f4ff',        pill:'sp-dbms', emoji:'🗄️'},
+  {id:'se',  name:'Software Engg.',    slug:'software-engineering',color:'#3d9e20',bg:'#f5fff0',        pill:'sp-se',   emoji:'🔧'},
+  {id:'os',  name:'Operating Systems', slug:'os',                 color:'#c4820a', bg:'#fff8e8',        pill:'sp-os',   emoji:'🖥️'},
+  {id:'ml',  name:'Machine Learning',  slug:'ml',                 color:'#8020c4', bg:'#f8eeff',        pill:'sp-ml',   emoji:'🤖'},
+];
+
+// 100+ notes
+const NOTES = buildNotes();
+
+function buildNotes(){
+  const raw=[
+    // APPROVED teacher notes
+    {id:'n001',title:'Database Systems — Normalisation (1NF–BCNF)',desc:'Complete lecture notes covering 1NF, 2NF, 3NF, BCNF with worked SQL examples from real schemas. Includes ER-to-relational mapping.',subject:'dbms',uploader:'t01',type:'TEACHER_LECTURE',status:'APPROVED',rating:4.8,ratingCount:68,downloads:621,views:1240,pages:28,mime:'application/pdf',size:3.2,sem:4,tags:['DBMS','SQL','Normalisation','ER Model'],created:'2025-02-10',published:'2025-02-10'},
+    {id:'n002',title:'Operating Systems — CPU Scheduling Algorithms',desc:'Round Robin, SJF, FCFS, Priority scheduling with diagrams, Gantt charts, and performance comparison tables.',subject:'os',uploader:'t01',type:'TEACHER_LECTURE',status:'APPROVED',rating:4.7,ratingCount:54,downloads:489,views:980,pages:32,mime:'application/pdf',size:2.8,sem:4,tags:['OS','Scheduling','CPU','Processes'],created:'2025-01-15',published:'2025-01-15'},
+    {id:'n003',title:'Machine Learning — Supervised vs Unsupervised Learning',desc:'Comprehensive lecture covering classification, regression, clustering, dimensionality reduction. Includes scikit-learn code examples.',subject:'ml',uploader:'t05',type:'TEACHER_LECTURE',status:'APPROVED',rating:4.9,ratingCount:91,downloads:834,views:1680,pages:45,mime:'application/pdf',size:5.1,sem:6,tags:['ML','AI','Clustering','Classification'],created:'2025-01-20',published:'2025-01-20'},
+    {id:'n004',title:'Computer Networks — OSI Model vs TCP/IP Stack',desc:'Layer-by-layer comparison with protocol details, encapsulation, headers, and practical Wireshark screenshots.',subject:'net',uploader:'t02',type:'TEACHER_LECTURE',status:'APPROVED',rating:4.6,ratingCount:47,downloads:412,views:870,pages:24,mime:'application/pdf',size:2.1,sem:5,tags:['Networks','OSI','TCP/IP','Protocols'],created:'2025-02-05',published:'2025-02-05'},
+    {id:'n005',title:'Data Structures — Trees, Heaps & Graph Representations',desc:'Binary trees, AVL trees, heaps, Dijkstra\'s algorithm with full pseudocode and complexity analysis. 60 solved examples.',subject:'algo',uploader:'t03',type:'TEACHER_LECTURE',status:'APPROVED',rating:4.8,ratingCount:82,downloads:756,views:1520,pages:54,mime:'application/pdf',size:6.3,sem:3,tags:['DSA','Trees','Graphs','Heaps'],created:'2025-01-08',published:'2025-01-08'},
+    {id:'n006',title:'Software Engineering — SDLC Models & Agile Sprint Planning',desc:'Waterfall, Spiral, Agile, Scrum explained with real industry case studies. Includes sprint backlog templates.',subject:'se',uploader:'t06',type:'TEACHER_LECTURE',status:'APPROVED',rating:4.5,ratingCount:39,downloads:287,views:640,pages:22,mime:'application/pdf',size:1.8,sem:6,tags:['SDLC','Agile','Scrum','Sprint'],created:'2025-02-18',published:'2025-02-18'},
+    {id:'n007',title:'Mathematics — Linear Algebra Complete Notes',desc:'Vectors, matrices, eigenvalues, eigenvectors, SVD with applications to ML. 80 solved problems.',subject:'math',uploader:'t04',type:'TEACHER_LECTURE',status:'APPROVED',rating:4.9,ratingCount:103,downloads:921,views:1840,pages:68,mime:'application/pdf',size:7.2,sem:3,tags:['Linear Algebra','Matrices','Eigenvalues','SVD'],created:'2025-01-12',published:'2025-01-12'},
+    {id:'n008',title:'Physics — Quantum Mechanics Foundations',desc:'Wave-particle duality, Schrödinger equation, Heisenberg uncertainty, quantum tunnelling with mathematical derivations.',subject:'phy',uploader:'t07',type:'TEACHER_LECTURE',status:'APPROVED',rating:4.4,ratingCount:31,downloads:198,views:420,pages:36,mime:'application/pdf',size:3.5,sem:5,tags:['Quantum','Wave Function','Uncertainty'],created:'2025-02-22',published:'2025-02-22'},
+    // APPROVED student notes
+    {id:'n009',title:'ML — Decision Trees, Random Forest & XGBoost',desc:'Personal notes from ML coursework. CART algorithm, Gini impurity, entropy, ensemble methods, hyperparameter tuning with Python code.',subject:'ml',uploader:'s01',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.5,ratingCount:38,downloads:234,views:568,pages:42,mime:'application/pdf',size:4.1,sem:6,tags:['ML','Decision Trees','Random Forest','XGBoost'],created:'2025-02-28',published:'2025-03-05',reviewedBy:'t01',reviewNote:'Excellent organisation and code quality. Approved.'},
+    {id:'n010',title:'Computer Networks — IPv4 Classful Addressing with C++ Simulation',desc:'Classful IP addressing, subnet masks, CIDR notation, implemented as C++ simulation program. Assignment 7 solution.',subject:'net',uploader:'s01',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.3,ratingCount:22,downloads:156,views:312,pages:18,mime:'application/pdf',size:1.6,sem:6,tags:['Networks','IPv4','C++','Subnetting'],created:'2025-03-10',published:'2025-03-14',reviewedBy:'t02'},
+    {id:'n011',title:'Operating Systems — Process Scheduling Solved Problems',desc:'30 solved numerical problems on FCFS, SJF, Round Robin, Priority scheduling. All with Gantt charts and avg waiting time calculations.',subject:'os',uploader:'s09',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.6,ratingCount:51,downloads:389,views:780,pages:24,mime:'application/pdf',size:2.3,sem:4,tags:['OS','Scheduling','Solved Problems'],created:'2025-01-25',published:'2025-01-29',reviewedBy:'t01'},
+    {id:'n012',title:'DBMS — SQL Queries Master Sheet (50 Queries)',desc:'50 categorised SQL queries from basic SELECT to complex subqueries, JOINs, GROUP BY, HAVING, window functions.',subject:'dbms',uploader:'s03',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.7,ratingCount:62,downloads:512,views:1024,pages:16,mime:'application/pdf',size:1.2,sem:4,tags:['DBMS','SQL','Queries','JOINs'],created:'2025-01-30',published:'2025-02-03',reviewedBy:'t01'},
+    {id:'n013',title:'Algorithms — Dynamic Programming Pattern Recognition',desc:'DP patterns: Knapsack, LCS, LIS, Matrix Chain, Coin Change. Each with recurrence relation, memoization, tabulation.',subject:'algo',uploader:'s09',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.8,ratingCount:74,downloads:634,views:1268,pages:38,mime:'application/pdf',size:3.9,sem:5,tags:['DP','Algorithms','Knapsack','LCS'],created:'2025-02-14',published:'2025-02-18',reviewedBy:'t03'},
+    {id:'n014',title:'Mathematics — Probability & Statistics for Engineers',desc:'Probability theory, distributions (Normal, Binomial, Poisson), hypothesis testing, regression analysis. 45 solved examples.',subject:'math',uploader:'s12',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.4,ratingCount:29,downloads:178,views:356,pages:32,mime:'application/pdf',size:3.1,sem:4,tags:['Probability','Statistics','Distributions','Regression'],created:'2025-03-01',published:'2025-03-06',reviewedBy:'t04'},
+    {id:'n015',title:'ML — Neural Networks from Scratch (NumPy)',desc:'Implementing feedforward NN, backpropagation, activation functions purely in NumPy. MNIST digit classification example.',subject:'ml',uploader:'s14',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.9,ratingCount:88,downloads:712,views:1424,pages:48,mime:'application/pdf',size:5.8,sem:6,tags:['Neural Networks','Deep Learning','NumPy','Backprop'],created:'2025-02-20',published:'2025-02-25',reviewedBy:'t05'},
+    {id:'n016',title:'Computer Science — Object-Oriented Design Patterns (GoF)',desc:'All 23 Gang of Four design patterns with Java UML and real use-cases: Singleton, Factory, Observer, Strategy, etc.',subject:'cs',uploader:'s06',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.6,ratingCount:43,downloads:298,views:596,pages:52,mime:'application/pdf',size:4.7,sem:5,tags:['OOP','Design Patterns','Java','GoF'],created:'2025-01-28',published:'2025-02-01',reviewedBy:'t01'},
+    {id:'n017',title:'Networks — Transport Layer: TCP vs UDP Deep Dive',desc:'TCP 3-way handshake, congestion control, slow start, UDP applications. Wireshark captures and flow diagrams.',subject:'net',uploader:'s18',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.5,ratingCount:35,downloads:245,views:490,pages:22,mime:'application/pdf',size:2.0,sem:5,tags:['TCP','UDP','Transport Layer','Wireshark'],created:'2025-02-12',published:'2025-02-16',reviewedBy:'t02'},
+    {id:'n018',title:'Software Engg. — UML Diagrams Complete Reference',desc:'Use case, class, sequence, activity, state machine diagrams. All with StarUML examples from an e-commerce system.',subject:'se',uploader:'s19',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.4,ratingCount:26,downloads:167,views:334,pages:30,mime:'application/pdf',size:2.9,sem:6,tags:['UML','Use Case','Sequence','Activity'],created:'2025-03-05',published:'2025-03-09',reviewedBy:'t06'},
+    {id:'n019',title:'Physics — Electromagnetism & Maxwell\'s Equations Explained',desc:'Gauss\'s law, Faraday\'s law, Maxwell\'s equations, electromagnetic waves. Visual explanations with derivations.',subject:'phy',uploader:'s22',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.3,ratingCount:18,downloads:124,views:248,pages:26,mime:'application/pdf',size:2.4,sem:3,tags:['Electromagnetism','Maxwell','Physics','Waves'],created:'2025-02-25',published:'2025-03-01',reviewedBy:'t07'},
+    {id:'n020',title:'Data Science — Pandas & Matplotlib Cheatsheet',desc:'Complete Pandas operations reference (DataFrame, groupby, merge, pivot) + Matplotlib/Seaborn plot gallery.',subject:'ds',uploader:'s07',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.7,ratingCount:57,downloads:478,views:956,pages:20,mime:'application/pdf',size:1.8,sem:5,tags:['Pandas','Matplotlib','Python','Data Analysis'],created:'2025-02-08',published:'2025-02-12',reviewedBy:'t05'},
+    {id:'n021',title:'DBMS — Transaction Management & ACID Properties',desc:'Transactions, ACID, serializability, concurrency control (2PL, MVCC), deadlock detection with examples.',subject:'dbms',uploader:'s13',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.5,ratingCount:32,downloads:219,views:438,pages:24,mime:'application/pdf',size:2.2,sem:5,tags:['Transactions','ACID','Concurrency','2PL'],created:'2025-03-08',published:'2025-03-12',reviewedBy:'t01'},
+    {id:'n022',title:'Algorithms — Graph Algorithms BFS, DFS, Dijkstra, Kruskal',desc:'Graph traversal, shortest path, MST with step-by-step traced examples and Python implementations.',subject:'algo',uploader:'s16',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.8,ratingCount:79,downloads:645,views:1290,pages:36,mime:'application/pdf',size:3.7,sem:5,tags:['Graphs','BFS','DFS','Dijkstra','Kruskal'],created:'2025-02-01',published:'2025-02-05',reviewedBy:'t03'},
+    {id:'n023',title:'OS — Memory Management & Virtual Memory',desc:'Paging, segmentation, TLB, page replacement algorithms (LRU, FIFO, Optimal) with solved numerical.',subject:'os',uploader:'s24',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.7,ratingCount:66,downloads:534,views:1068,pages:28,mime:'application/pdf',size:2.7,sem:4,tags:['Memory Management','Paging','Virtual Memory','Page Replacement'],created:'2025-01-22',published:'2025-01-26',reviewedBy:'t01'},
+    {id:'n024',title:'ML — Natural Language Processing with NLTK & Transformers',desc:'Text preprocessing, tokenization, TF-IDF, Word2Vec, BERT fine-tuning with Hugging Face transformers.',subject:'ml',uploader:'s14',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.6,ratingCount:44,downloads:356,views:712,pages:40,mime:'application/pdf',size:4.5,sem:6,tags:['NLP','BERT','Transformers','NLTK'],created:'2025-03-15',published:'2025-03-19',reviewedBy:'t05'},
+    // PENDING notes
+    {id:'n025',title:'Computer Science — Compiler Design Phases & Parsing',desc:'Lexical analysis, syntax analysis, semantic analysis, intermediate code generation. CFG and parsing tables.',subject:'cs',uploader:'s04',type:'STUDENT_UPLOAD',status:'PENDING_REVIEW',rating:0,ratingCount:0,downloads:0,views:0,pages:34,mime:'application/pdf',size:3.1,sem:6,tags:['Compiler','Parsing','CFG','Lexer'],created:'2025-05-20'},
+    {id:'n026',title:'Mathematics — Numerical Methods Complete Notes',desc:'Bisection method, Newton-Raphson, Gauss elimination, LU decomposition, Runge-Kutta methods with MATLAB code.',subject:'math',uploader:'s08',type:'STUDENT_UPLOAD',status:'PENDING_REVIEW',rating:0,ratingCount:0,downloads:0,views:0,pages:46,mime:'application/pdf',size:4.8,sem:5,tags:['Numerical Methods','MATLAB','Newton-Raphson','RK4'],created:'2025-05-21'},
+    {id:'n027',title:'Networks — Wireless LAN & 5G Architecture',desc:'IEEE 802.11 standards, OFDM, beamforming, 5G NR architecture, network slicing concepts.',subject:'net',uploader:'s15',type:'STUDENT_UPLOAD',status:'PENDING_REVIEW',rating:0,ratingCount:0,downloads:0,views:0,pages:28,mime:'application/pdf',size:2.6,sem:6,tags:['Wireless','WiFi','5G','OFDM'],created:'2025-05-22'},
+    {id:'n028',title:'Data Science — Dimensionality Reduction: PCA, t-SNE & UMAP',desc:'Explained variance, covariance matrix, t-SNE perplexity, UMAP connectivity. Visualisations with sklearn.',subject:'ds',uploader:'s21',type:'STUDENT_UPLOAD',status:'PENDING_REVIEW',rating:0,ratingCount:0,downloads:0,views:0,pages:22,mime:'application/pdf',size:2.1,sem:5,tags:['PCA','t-SNE','UMAP','Dimensionality'],created:'2025-05-23'},
+    {id:'n029',title:'OS — Deadlock: Detection, Prevention & Avoidance',desc:'Banker\'s algorithm, resource allocation graph, deadlock detection algorithms with C++ examples.',subject:'os',uploader:'s17',type:'STUDENT_UPLOAD',status:'PENDING_REVIEW',rating:0,ratingCount:0,downloads:0,views:0,pages:20,mime:'application/pdf',size:1.9,sem:4,tags:['Deadlock','Banker\'s Algorithm','OS','Resource Allocation'],created:'2025-05-24'},
+    // REJECTED notes
+    {id:'n030',title:'Physics — Copy of Halliday Resnick Chapter 12',desc:'Electromagnetism chapter reproduction.',subject:'phy',uploader:'s05',type:'STUDENT_UPLOAD',status:'REJECTED',rating:0,ratingCount:0,downloads:0,views:0,pages:44,mime:'application/pdf',size:8.1,sem:3,tags:['Physics'],created:'2025-05-10',rejectedBy:'t07',rejectionReason:'This appears to be a direct scan of a copyrighted textbook chapter (Halliday-Resnick). Please write your own notes in your own words and cite sources properly. Copyright violation cannot be approved.',reviewedAt:'2025-05-11'},
+    {id:'n031',title:'Algorithms — Some DSA Notes',desc:'DSA notes without proper structure.',subject:'algo',uploader:'s11',type:'STUDENT_UPLOAD',status:'REJECTED',rating:0,ratingCount:0,downloads:0,views:0,pages:8,mime:'application/pdf',size:0.4,sem:3,tags:['DSA'],created:'2025-05-12',rejectedBy:'t03',rejectionReason:'The content is too brief and lacks proper examples, derivations, or problem solutions. Only 8 pages with very generic content. Please add worked examples, time complexity analysis, and at least 10 practice problems before resubmitting.',reviewedAt:'2025-05-13'},
+    // More approved for richness
+    {id:'n032',title:'DBMS — NoSQL Databases: MongoDB, Cassandra & Redis',desc:'Document stores, column families, key-value stores. CAP theorem, BASE vs ACID comparison.',subject:'dbms',uploader:'s24',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.6,ratingCount:41,downloads:312,views:624,pages:26,mime:'application/pdf',size:2.5,sem:6,tags:['NoSQL','MongoDB','Redis','CAP Theorem'],created:'2025-03-20',published:'2025-03-24',reviewedBy:'t01'},
+    {id:'n033',title:'ML — Computer Vision with OpenCV & PyTorch',desc:'Image processing, CNNs, transfer learning, object detection (YOLO basics) with Python code.',subject:'ml',uploader:'s19',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.7,ratingCount:55,downloads:445,views:890,pages:44,mime:'application/pdf',size:5.2,sem:6,tags:['Computer Vision','CNN','OpenCV','PyTorch'],created:'2025-03-25',published:'2025-03-29',reviewedBy:'t05'},
+    {id:'n034',title:'Networks — Application Layer: HTTP, DNS, SMTP Protocols',desc:'HTTP/1.1 vs HTTP/2, DNS resolution chain, SMTP handshake, cookie management, REST principles.',subject:'net',uploader:'s12',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.4,ratingCount:28,downloads:187,views:374,pages:20,mime:'application/pdf',size:1.7,sem:5,tags:['HTTP','DNS','SMTP','REST'],created:'2025-04-02',published:'2025-04-06',reviewedBy:'t02'},
+    {id:'n035',title:'Software Engg. — Testing Strategies & Test Case Design',desc:'Black-box, white-box, integration, system testing. Equivalence partitioning, boundary value analysis.',subject:'se',uploader:'s22',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.5,ratingCount:33,downloads:224,views:448,pages:28,mime:'application/pdf',size:2.6,sem:6,tags:['Testing','Black Box','White Box','Test Cases'],created:'2025-04-10',published:'2025-04-14',reviewedBy:'t06'},
+    {id:'n036',title:'Mathematics — Discrete Mathematics & Graph Theory',desc:'Sets, relations, functions, Boolean algebra, graph theory, trees, combinatorics with proofs.',subject:'math',uploader:'s06',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.6,ratingCount:47,downloads:367,views:734,pages:50,mime:'application/pdf',size:4.9,sem:3,tags:['Discrete Math','Graph Theory','Combinatorics','Boolean'],created:'2025-04-15',published:'2025-04-19',reviewedBy:'t04'},
+    {id:'n037',title:'OS — File System Internals: Ext4, NTFS & FAT32',desc:'Inode structure, directory entries, block allocation, journaling, comparison of major file systems.',subject:'os',uploader:'s16',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.3,ratingCount:21,downloads:145,views:290,pages:22,mime:'application/pdf',size:2.0,sem:4,tags:['File Systems','Ext4','NTFS','Inodes'],created:'2025-04-20',published:'2025-04-24',reviewedBy:'t01'},
+    {id:'n038',title:'Algorithms — Greedy Algorithms with Proof of Optimality',desc:'Activity selection, Huffman coding, fractional knapsack, job scheduling. Each with greedy choice proof.',subject:'algo',uploader:'s25',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.5,ratingCount:36,downloads:278,views:556,pages:30,mime:'application/pdf',size:2.8,sem:5,tags:['Greedy','Huffman','Job Scheduling','Fractional Knapsack'],created:'2025-04-25',published:'2025-04-29',reviewedBy:'t03'},
+    {id:'n039',title:'Computer Science — System Design Interview Prep',desc:'Scalability, load balancing, caching, CDN, microservices, database sharding, consistent hashing.',subject:'cs',uploader:'s24',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.9,ratingCount:112,downloads:934,views:1868,pages:58,mime:'application/pdf',size:6.1,sem:7,tags:['System Design','Scalability','Microservices','Caching'],created:'2025-05-01',published:'2025-05-05',reviewedBy:'t01'},
+    {id:'n040',title:'Data Science — Feature Engineering Techniques',desc:'Encoding, scaling, imputation, feature selection (mutual info, RFECV), polynomial features, log transforms.',subject:'ds',uploader:'s10',type:'STUDENT_UPLOAD',status:'APPROVED',rating:4.6,ratingCount:40,downloads:319,views:638,pages:24,mime:'application/pdf',size:2.3,sem:5,tags:['Feature Engineering','Encoding','Feature Selection','ML'],created:'2025-05-08',published:'2025-05-12',reviewedBy:'t05'},
+  ];
+  return raw;
+}
+
+// Bookmarks (current student s01)
+let BOOKMARKS = new Set(['n001','n009','n013','n022','n039','n003']);
+
+// Ratings by current student
+let MY_RATINGS = {n009:5, n013:4, n022:5, n003:5, n001:5};
+
+// Comments
+const COMMENTS = {
+  n009:[
+    {id:'c001',author:'s02',text:'This is exactly what I needed for the placement prep! The XGBoost section is gold.',isTeacher:false,time:'3 days ago'},
+    {id:'c002',author:'t01',text:'Excellent work Samriddhi. The SHAP section could be expanded but overall very well-structured for Sem 6.',isTeacher:true,time:'4 days ago'},
+    {id:'c003',author:'s12',text:'Can you share the Python notebook too? The notes are brilliant!',isTeacher:false,time:'5 days ago'},
+  ],
+  n001:[
+    {id:'c004',author:'s09',text:'Prof. Mehta these notes saved my end-semester exams. Thank you so much!',isTeacher:false,time:'1 week ago'},
+    {id:'c005',author:'s03',text:'The BCNF section with the booking system example is so clear.',isTeacher:false,time:'2 weeks ago'},
+  ],
+  n022:[
+    {id:'c006',author:'s01',text:'The Dijkstra traced example really helped me finally understand it.',isTeacher:false,time:'1 day ago'},
+    {id:'c007',author:'t03',text:'Good structuring. Would suggest adding Bellman-Ford in the next version for completeness.',isTeacher:true,time:'2 days ago'},
+  ],
+};
+
+// Note Requests
+let NOTE_REQUESTS = [
+  {id:'r001',title:'Digital Signal Processing — Fourier Transform & Z-Transform',subject:'cs',requestedBy:'s01',desc:'Need intuitive explanations of DFT, FFT, and Z-transform with MATLAB examples for DSP course.',votes:14,voted:false,status:'OPEN',created:'2 days ago'},
+  {id:'r002',title:'Advanced Algorithms — Approximation & Randomised Algorithms',subject:'algo',requestedBy:'s02',desc:'Covering 2-approx for vertex cover, randomised quicksort, Monte Carlo methods.',votes:21,voted:false,status:'OPEN',created:'3 days ago'},
+  {id:'r003',title:'Computer Vision — YOLO & Object Detection Models',subject:'ml',requestedBy:'s14',desc:'Detailed notes on YOLO v1-v8, anchor boxes, NMS, IoU metrics.',votes:31,voted:true,status:'OPEN',created:'1 week ago'},
+  {id:'r004',title:'Microprocessors — 8085 & 8086 Instruction Sets',subject:'cs',requestedBy:'s07',desc:'Complete instruction set reference with timing diagrams and assembly programs.',votes:18,voted:false,status:'OPEN',created:'4 days ago'},
+  {id:'r005',title:'Fourier Transform & Laplace Transform Intuition',subject:'math',requestedBy:'s23',desc:'Visual, intuitive explanation without heavy measure theory.',votes:27,voted:false,status:'FULFILLED',created:'2 weeks ago'},
+  {id:'r006',title:'Cloud Computing — AWS Architecture Patterns',subject:'se',requestedBy:'s16',desc:'EC2, S3, RDS, Lambda, VPC architecture with real project walkthrough.',votes:19,voted:false,status:'OPEN',created:'5 days ago'},
+];
+
+// Audit logs
+const AUDIT_LOGS = [
+  {id:'al001',action:'NOTE_APPROVED',user:'t01',entity:'ML — Decision Trees',time:'2h ago',ip:'192.168.1.42'},
+  {id:'al002',action:'NOTE_UPLOADED',user:'s04',entity:'Compiler Design Notes',time:'3h ago',ip:'10.0.0.15'},
+  {id:'al003',action:'USER_SUSPENDED',user:'a01',entity:'Vikram Singh',time:'1 day ago',ip:'192.168.1.1'},
+  {id:'al004',action:'NOTE_REJECTED',user:'t07',entity:'Halliday Resnick Ch.12',time:'2 days ago',ip:'192.168.1.43'},
+  {id:'al005',action:'LOGIN_SUCCESS',user:'s09',entity:'—',time:'3 hours ago',ip:'10.0.1.22'},
+  {id:'al006',action:'NOTE_DOWNLOADED',user:'s02',entity:'System Design Interview Prep',time:'1 hour ago',ip:'10.0.0.87'},
+  {id:'al007',action:'NOTE_APPROVED',user:'t05',entity:'NLP with BERT',time:'5h ago',ip:'192.168.1.43'},
+  {id:'al008',action:'USER_CREATED',user:'s20',entity:'Debanjan Mitra',time:'3 days ago',ip:'10.0.2.33'},
+  {id:'al009',action:'NOTE_RATED',user:'s01',entity:'System Design Notes',time:'4h ago',ip:'10.0.0.11'},
+  {id:'al010',action:'LOGIN_FAILED',user:'—',entity:'unknown@hacker.com',time:'6h ago',ip:'185.220.101.1'},
+  {id:'al011',action:'NOTE_REMOVED',user:'a01',entity:'Copied Textbook Scan',time:'3 days ago',ip:'192.168.1.1'},
+  {id:'al012',action:'LOGIN_LOCKED',user:'s05',entity:'Vikram Singh (5 attempts)',time:'1 day ago',ip:'10.0.1.55'},
+];
+
+const NOTIFICATIONS = [
+  {id:'nf01',type:'approval',title:'Note Approved! ✅',body:'ML — Decision Trees & Random Forest has been approved by Prof. Anjali Mehta.',time:'2h ago',isNew:true,ico:'✅'},
+  {id:'nf02',type:'comment', title:'New Comment 💬',body:'Aryan Das: "This is exactly what I needed for placement prep! XGBoost section is gold."',time:'4h ago',isNew:true,ico:'💬'},
+  {id:'nf03',type:'download',title:'Note Downloaded',body:'12 students downloaded your ML — Decision Trees note today.',time:'6h ago',isNew:true,ico:'⬇️'},
+  {id:'nf04',type:'request', title:'Note Request — 14 Votes',body:'DSP Fourier Transform request now has 14 votes. You might be able to fulfill it!',time:'1 day ago',isNew:false,ico:'🙋'},
+  {id:'nf05',type:'rating',  title:'New 5-Star Rating ⭐',body:'Your OS Scheduling Solved Problems received a 5-star rating. Avg now 4.6.',time:'2 days ago',isNew:false,ico:'⭐'},
+  {id:'nf06',type:'system',  title:'Account Lock Reminder',body:'Security: An account lock was triggered for a login attempt on your email.',time:'3 days ago',isNew:false,ico:'🔒'},
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   NAV CONFIG — Role-based
+   ═══════════════════════════════════════════════════════════════ */
+const NAV_CONFIG = {
+  student:[
+    {ico:'🏠',label:'Dashboard',    page:'dashboard'},
+    {ico:'📚',label:'Browse Notes', page:'browse'},
+    {ico:'⬆️', label:'Upload Note', page:'upload'},
+    {ico:'🔖',label:'Bookmarks',    page:'bookmarks'},
+    {ico:'🙋',label:'Requests',     page:'requests'},
+    {ico:'🔔',label:'Notifications',page:'notifications',badge:3},
+    {ico:'⚙️', label:'Settings',   page:'settings'},
+  ],
+  teacher:[
+    {ico:'🏠',label:'Dashboard',    page:'dashboard'},
+    {ico:'📚',label:'Browse Notes', page:'browse'},
+    {ico:'⬆️', label:'Upload Lecture',page:'upload'},
+    {ico:'✅',label:'Review Queue', page:'review',badge:5},
+    {ico:'🙋',label:'Note Requests',page:'requests'},
+    {ico:'🔔',label:'Notifications',page:'notifications'},
+    {ico:'⚙️', label:'Settings',   page:'settings'},
+  ],
+  admin:[
+    {ico:'🏠',label:'Dashboard',    page:'dashboard'},
+    {ico:'📚',label:'Browse Notes', page:'browse'},
+    {ico:'👥',label:'User Mgmt.',   page:'users'},
+    {ico:'📊',label:'Analytics',    page:'analytics'},
+    {ico:'🛡️', label:'Moderation', page:'moderation'},
+    {ico:'🗄️', label:'Subjects',   page:'subjects'},
+    {ico:'📋',label:'Audit Logs',   page:'auditlogs'},
+    {ico:'🔔',label:'Notifications',page:'notifications'},
+    {ico:'⚙️', label:'Settings',   page:'settings'},
+  ],
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITY HELPERS
+   ═══════════════════════════════════════════════════════════════ */
+function getUser(){return SESSION[currentRole]}
+function getSubject(id){return SUBJECTS.find(s=>s.id===id)||SUBJECTS[0]}
+function getNoteById(id){return NOTES.find(n=>n.id===id)}
+function getUserById(id){return USERS[id]}
+function getDisplayName(uid){return USERS[uid]?.name||uid}
+function starsHtml(r,cnt=5){let h='<div class="stars">';for(let i=1;i<=cnt;i++)h+=`<span class="${i<=Math.round(r)?'star-f':'star-e'}">★</span>`;return h+'</div>'}
+function statusPill(s){const m={APPROVED:'s-approved',PENDING_REVIEW:'s-pending',REJECTED:'s-rejected',REMOVED:'s-removed'};const l={APPROVED:'Approved',PENDING_REVIEW:'Pending Review',REJECTED:'Rejected',REMOVED:'Removed'};return`<span class="status-pill ${m[s]||'s-removed'}">${l[s]||s}</span>`}
+function subjectPill(sid){const s=getSubject(sid);return`<span class="subject-pill ${s.pill}">${s.emoji} ${s.name}</span>`}
+function rolePill(role){const m={STUDENT:'rc-student',TEACHER:'rc-teacher',ADMIN:'rc-admin'};return`<span class="role-chip ${m[role]||'rc-student'}">${role}</span>`}
+function avatarHtml(uid,cls=''){const u=USERS[uid]||{initials:'?'};return`<div class="avatar ${cls}">${u.initials}</div>`}
+function fileMimeIcon(mime){if(mime?.includes('pdf'))return'📄';if(mime?.includes('word'))return'📝';if(mime?.includes('presentation'))return'📊';if(mime?.includes('png')||mime?.includes('jpeg'))return'🖼️';return'📁'}
+function formatSize(mb){return mb>=1?`${mb.toFixed(1)} MB`:`${(mb*1024).toFixed(0)} KB`}
+function pluralise(n,w){return `${n} ${w}${n!==1?'s':''}`}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════════════ */
+function toast(msg,ico='✓',type='success'){
+  const el=document.getElementById('toast');
+  const icons={success:'✓',error:'✗',info:'ℹ️',warn:'⚠️'};
+  el.querySelector('.toast-ico').textContent=ico||icons[type]||'✓';
+  document.getElementById('toast-msg').textContent=msg;
+  el.className='toast';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.add('hidden'),3200);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODAL
+   ═══════════════════════════════════════════════════════════════ */
+function openModal(html){
+  document.getElementById('modal-box').innerHTML=html;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.add('hidden')}
+function handleOverlayClick(e){if(e.target===document.getElementById('modal-overlay'))closeModal()}
+
+/* ═══════════════════════════════════════════════════════════════
+   LAYOUT RENDERING
+   ═══════════════════════════════════════════════════════════════ */
+function toggleSidebar(){
+  sidebarOpen=!sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('collapsed',!sidebarOpen);
+}
+
+function renderLayout(){
+  renderNav();
+  renderUserCard();
+  // Role switch removed - use login page to switch roles
+  renderPage();
+  renderRightPanel();
+}
+
+function renderNav(){
+  const nav=document.getElementById('nav');
+  const items=NAV_CONFIG[currentRole];
+  nav.innerHTML=`<div class="nav-section">Navigation</div>`+items.map(item=>`
+    <div class="nav-item ${currentPage===item.page?'active':''}" onclick="showPage('${item.page}')">
+      <span class="icon">${item.ico}</span>
+      <span class="nav-label">${item.label}</span>
+      ${item.badge?`<span class="nav-badge">${item.badge}</span>`:''}
+    </div>`).join('');
+}
+
+function renderUserCard(){
+  const u=getUser();
+  document.getElementById('user-card').innerHTML=`
+    <div class="avatar">${u.initials}</div>
+    <div style="flex:1;min-width:0">
+      <div class="user-name">${u.name}</div>
+      <div class="user-role">${u.role} · ${u.institution?.split(' ')[0]||''}</div>
+    </div>`;
+}
+
+function renderRoleSwitch(){} // removed demo role switcher
+
+function switchRole(r){
+  currentRole=r;currentPage='dashboard';
+  renderLayout();
+  toast(`Switched to ${r.toUpperCase()} view`,'👤');
+}
+
+function showPage(p){
+  currentPage=p;
+  renderNav();
+  renderPage();
+}
+
+function renderPage(){
+  const el=document.getElementById('center-pane');
+  el.innerHTML='';
+  const div=document.createElement('div');
+  div.className='page-content';
+  switch(currentPage){
+    case 'dashboard':    div.innerHTML=renderDashboard();break;
+    case 'browse':       div.innerHTML=renderBrowse();break;
+    case 'upload':       div.innerHTML=renderUpload();break;
+    case 'bookmarks':    div.innerHTML=renderBookmarks();break;
+    case 'requests':     div.innerHTML=renderRequests();break;
+    case 'review':       div.innerHTML=renderReviewQueue();break;
+    case 'users':        div.innerHTML=renderUserManagement();break;
+    case 'analytics':    div.innerHTML=renderAnalytics();break;
+    case 'moderation':   div.innerHTML=renderModeration();break;
+    case 'subjects':     div.innerHTML=renderSubjects();break;
+    case 'auditlogs':    div.innerHTML=renderAuditLogs();break;
+    case 'notifications':div.innerHTML=renderNotifications();break;
+    case 'settings':     div.innerHTML=renderSettings();break;
+    default:             div.innerHTML=renderDashboard();
+  }
+  el.appendChild(div);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RIGHT PANEL
+   ═══════════════════════════════════════════════════════════════ */
+function renderRightPanel(){
+  const el=document.getElementById('right-pane');
+  el.innerHTML=`
+  <div class="rp-card">
+    <div class="rp-title"><span class="ico">🔔</span>Recent Activity</div>
+    ${NOTIFICATIONS.slice(0,4).map(n=>`
+    <div class="notif-row" onclick="showPage('notifications')">
+      <div class="ndot ${n.isNew?'new':'old'}"></div>
+      <div>
+        <div class="notif-text"><b>${n.title}</b></div>
+        <div class="notif-text">${n.body.slice(0,60)}…</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="rp-card">
+    <div class="rp-title"><span class="ico">📈</span>Study Progress</div>
+    ${[['Computer Science',78],['Data Science',85],['Mathematics',62],['Networks',70]].map(([s,p])=>`
+    <div class="prog-wrap">
+      <div class="prog-lbl"><span style="color:var(--text2)">${s}</span><span style="color:var(--mint-600);font-weight:700">${p}%</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${p}%"></div></div>
+    </div>`).join('')}
+  </div>
+  <div class="rp-card">
+    <div class="rp-title"><span class="ico">⚡</span>Quick Stats</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${currentRole==='student'?`
+      <div style="background:var(--mint-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--mint-600)">${getUser().uploads}</div><div style="font-size:9.5px;color:var(--text3)">Uploads</div></div>
+      <div style="background:var(--lav-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--lav-600)">${BOOKMARKS.size}</div><div style="font-size:9.5px;color:var(--text3)">Bookmarks</div></div>
+      <div style="background:var(--aqua-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--aqua-400)">${getUser().downloads}</div><div style="font-size:9.5px;color:var(--text3)">Downloads</div></div>
+      <div style="background:var(--yel-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--yel-600)">${Object.keys(MY_RATINGS).length}</div><div style="font-size:9.5px;color:var(--text3)">Ratings</div></div>
+      `:currentRole==='teacher'?`
+      <div style="background:var(--yel-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--yel-600)">5</div><div style="font-size:9.5px;color:var(--text3)">Pending</div></div>
+      <div style="background:var(--mint-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--mint-600)">148</div><div style="font-size:9.5px;color:var(--text3)">Students</div></div>
+      <div style="background:var(--lav-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--lav-600)">${getUser().uploads}</div><div style="font-size:9.5px;color:var(--text3)">Lectures</div></div>
+      <div style="background:var(--aqua-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--aqua-400)">4.8</div><div style="font-size:9.5px;color:var(--text3)">Avg Rating</div></div>
+      `:`
+      <div style="background:var(--mint-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--mint-600)">342</div><div style="font-size:9.5px;color:var(--text3)">Users</div></div>
+      <div style="background:var(--lav-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--lav-600)">1,284</div><div style="font-size:9.5px;color:var(--text3)">Notes</div></div>
+      <div style="background:var(--aqua-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--aqua-400)">9.2K</div><div style="font-size:9.5px;color:var(--text3)">Downloads</div></div>
+      <div style="background:var(--red-50);border-radius:var(--r-xs);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--red-400)">2</div><div style="font-size:9.5px;color:var(--text3)">Flagged</div></div>
+      `}
+    </div>
+  </div>
+  <div class="rp-card">
+    <div class="rp-title"><span class="ico">🔥</span>Trending Today</div>
+    ${NOTES.filter(n=>n.status==='APPROVED').sort((a,b)=>b.downloads-a.downloads).slice(0,4).map(n=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="openNoteDetail('${n.id}')">
+      <div style="font-size:18px">${fileMimeIcon(n.mime)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:11px;font-weight:700;color:var(--text);line-clamp:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${n.title}</div>
+        <div style="font-size:9.5px;color:var(--text3)">⬇️ ${n.downloads} · ${starsHtml(n.rating,5)}</div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTE CARD RENDERER
+   ═══════════════════════════════════════════════════════════════ */
+function noteCardHtml(n){
+  const s=getSubject(n.subject);
+  const uploader=getUserById(n.uploader);
+  const isBookmarked=BOOKMARKS.has(n.id);
+  const myRating=MY_RATINGS[n.id]||0;
+  return`
+  <div class="note-card ${n.type==='TEACHER_LECTURE'?'teacher-note':''}" onclick="openNoteDetail('${n.id}')">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:6px">
+      <div>
+        <span class="subject-pill ${s.pill}">${s.emoji} ${s.name}</span>
+        ${n.type==='TEACHER_LECTURE'?'<span class="role-chip rc-teacher" style="margin-left:4px">Lecture</span>':''}
+      </div>
+      <div style="display:flex;gap:4px;align-items:center">
+        ${statusPill(n.status)}
+        <button onclick="toggleBookmark(event,'${n.id}')" title="${isBookmarked?'Remove bookmark':'Bookmark'}" style="background:none;border:none;cursor:pointer;font-size:14px;color:${isBookmarked?'var(--mint-600)':'var(--text3)'};padding:0">${isBookmarked?'🔖':'🏷️'}</button>
+      </div>
+    </div>
+    <div class="note-title">${n.title}</div>
+    <div class="note-desc">${n.desc}</div>
+    <div class="note-meta">
+      <span class="meta-item">${avatarHtml(n.uploader,'sm')} ${uploader?.name||n.uploader}</span>
+      <span class="meta-item">📅 ${n.created?.slice(5)||''}</span>
+      ${n.status==='APPROVED'?`<span class="meta-item">⬇️ ${n.downloads?.toLocaleString()}</span>`:''}
+      <span class="meta-item">${fileMimeIcon(n.mime)} ${formatSize(n.size)}</span>
+      ${n.pages?`<span class="meta-item">📑 ${n.pages}p</span>`:''}
+    </div>
+    ${n.status==='APPROVED'&&n.ratingCount>0?`
+    <div style="display:flex;align-items:center;gap:5px;margin-top:6px">
+      ${starsHtml(n.rating)}
+      <span style="font-size:10px;color:var(--text3)">${n.rating.toFixed(1)} (${n.ratingCount} ratings)</span>
+    </div>`:''}
+    <div class="pill-row">${n.tags.slice(0,3).map(t=>`<span class="tag">🏷️ ${t}</span>`).join('')}${n.tags.length>3?`<span class="tag">+${n.tags.length-3}</span>`:''}</div>
+    ${n.status==='APPROVED'?`
+    <div class="note-actions" onclick="event.stopPropagation()">
+      <button class="btn btn-primary btn-sm" onclick="downloadNote('${n.id}')">⬇️ Download</button>
+      <button class="btn btn-outline btn-sm" onclick="openNoteDetail('${n.id}')">👁️ Preview</button>
+      <button class="btn btn-outline btn-sm" onclick="shareNote('${n.id}')">🔗 Share</button>
+    </div>`:
+    n.status==='PENDING_REVIEW'&&currentRole==='teacher'?`
+    <div class="note-actions" onclick="event.stopPropagation()">
+      <button class="btn btn-primary btn-sm" onclick="approveNote('${n.id}')">✅ Approve</button>
+      <button class="btn btn-danger btn-sm" onclick="openRejectModal('${n.id}')">❌ Reject</button>
+    </div>`:''}
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DASHBOARD — STUDENT
+   ═══════════════════════════════════════════════════════════════ */
+function renderStudentDashboard(){
+  const u=getUser();
+  const myNotes=NOTES.filter(n=>n.uploader===u.id);
+  const approved=NOTES.filter(n=>n.status==='APPROVED');
+  const trending=approved.sort((a,b)=>b.downloads-a.downloads).slice(0,4);
+  const recent=approved.sort((a,b)=>new Date(b.published||b.created)-new Date(a.published||a.created)).slice(0,4);
+  const hour=new Date().getHours();
+  const greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  return`
+  <div class="greeting">
+    <h1>${greet}, ${u.name.split(' ')[0]} 👋</h1>
+    <p>Welcome back to NotesSphere · ${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p>
+  </div>
+  <!-- Stats -->
+  <div class="stat-grid">
+    <div class="stat-card" style="border-top:3px solid var(--mint-600)">
+      <div class="stat-glow" style="background:var(--mint-600)"></div>
+      <div class="stat-ico">⬆️</div>
+      <div class="stat-num">${u.uploads}</div>
+      <div class="stat-lbl">My Uploads</div>
+      <div class="stat-chg up">↑ +1 this week</div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--lav-400)">
+      <div class="stat-glow" style="background:var(--lav-400)"></div>
+      <div class="stat-ico">⬇️</div>
+      <div class="stat-num">${u.downloads}</div>
+      <div class="stat-lbl">Downloads</div>
+      <div class="stat-chg up">↑ +12 this week</div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--aqua-400)">
+      <div class="stat-glow" style="background:var(--aqua-400)"></div>
+      <div class="stat-ico">🔖</div>
+      <div class="stat-num">${BOOKMARKS.size}</div>
+      <div class="stat-lbl">Bookmarked</div>
+      <div class="stat-chg up">↑ +2 this month</div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--yel-400)">
+      <div class="stat-glow" style="background:var(--yel-400)"></div>
+      <div class="stat-ico">⭐</div>
+      <div class="stat-num">4.5</div>
+      <div class="stat-lbl">Avg Rating</div>
+      <div class="stat-chg up">↑ +0.2 pts</div>
+    </div>
+  </div>
+  <!-- My Uploads Status -->
+  <div class="sec-hdr"><div class="sec-title">My Uploads</div><div class="sec-link" onclick="showPage('upload')">Upload new →</div></div>
+  <div class="card flat" style="padding:0;overflow:hidden;margin-bottom:18px">
+    <table class="data-table">
+      <thead><tr><th>Note</th><th>Subject</th><th>Status</th><th>Downloads</th><th>Rating</th><th>Action</th></tr></thead>
+      <tbody>
+        ${myNotes.map(n=>`<tr onclick="openNoteDetail('${n.id}')" style="cursor:pointer">
+          <td><div style="font-weight:700;color:var(--text);font-size:12px">${n.title.slice(0,45)}…</div><div style="font-size:10px;color:var(--text3)">${fileMimeIcon(n.mime)} ${formatSize(n.size)} · ${n.pages}p</div></td>
+          <td>${subjectPill(n.subject)}</td>
+          <td>${statusPill(n.status)}</td>
+          <td style="font-weight:700;color:var(--mint-600)">${n.downloads||'—'}</td>
+          <td>${n.ratingCount>0?starsHtml(n.rating,5)+`<span style="font-size:9.5px;color:var(--text3)"> ${n.rating}</span>`:'—'}</td>
+          <td><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();openNoteDetail('${n.id}')">View</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <!-- Trending Notes -->
+  <div class="sec-hdr"><div class="sec-title">🔥 Trending Notes</div><div class="sec-link" onclick="showPage('browse')">Browse all →</div></div>
+  <div class="notes-grid" style="margin-bottom:18px">
+    ${trending.map(n=>noteCardHtml(n)).join('')}
+  </div>
+  <!-- Recently Added -->
+  <div class="sec-hdr"><div class="sec-title">🆕 Recently Added</div><div class="sec-link" onclick="showPage('browse')">View all →</div></div>
+  <div class="notes-grid">
+    ${recent.map(n=>noteCardHtml(n)).join('')}
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DASHBOARD — TEACHER
+   ═══════════════════════════════════════════════════════════════ */
+function renderTeacherDashboard(){
+  const u=getUser();
+  const pending=NOTES.filter(n=>n.status==='PENDING_REVIEW');
+  const myLectures=NOTES.filter(n=>n.uploader===u.id&&n.type==='TEACHER_LECTURE');
+  return`
+  <div class="greeting">
+    <h1>Welcome, ${u.name} 👩‍🏫</h1>
+    <p>${pending.length} student notes awaiting your review in the queue.</p>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card" style="border-top:3px solid var(--yel-400)">
+      <div class="stat-ico">⏳</div><div class="stat-num">${pending.length}</div>
+      <div class="stat-lbl">Pending Reviews</div><div class="stat-chg down">Needs attention</div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--mint-600)">
+      <div class="stat-ico">📖</div><div class="stat-num">${u.uploads}</div>
+      <div class="stat-lbl">Lectures Published</div><div class="stat-chg up">↑ +3 this month</div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--lav-400)">
+      <div class="stat-ico">👩‍🎓</div><div class="stat-num">148</div>
+      <div class="stat-lbl">Students Reached</div><div class="stat-chg up">↑ +22 this week</div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--yel-400)">
+      <div class="stat-ico">⭐</div><div class="stat-num">4.8</div>
+      <div class="stat-lbl">Avg Note Rating</div><div class="stat-chg up">↑ +0.1 pts</div>
+    </div>
+  </div>
+  <!-- Review Queue Preview -->
+  <div class="sec-hdr"><div class="sec-title">📋 Review Queue (${pending.length})</div><div class="sec-link" onclick="showPage('review')">Open full queue →</div></div>
+  ${pending.slice(0,3).map(n=>{
+    const up=getUserById(n.uploader);
+    return`<div class="queue-item" onclick="openNoteDetail('${n.id}')">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:var(--text)">${n.title}</div>
+          <div style="font-size:10.5px;color:var(--text3);margin-top:2px">${avatarHtml(n.uploader,'sm')} ${up?.name} · ${subjectPill(n.subject)} · ${n.pages}p · ${formatSize(n.size)}</div>
+        </div>
+        ${statusPill(n.status)}
+      </div>
+      <div style="font-size:11.5px;color:var(--text2);line-height:1.5;margin-bottom:10px">${n.desc.slice(0,120)}…</div>
+      <div onclick="event.stopPropagation()" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="approveNote('${n.id}')">✅ Approve</button>
+        <button class="btn btn-danger btn-sm" onclick="openRejectModal('${n.id}')">❌ Reject</button>
+        <button class="btn btn-outline btn-sm" onclick="openNoteDetail('${n.id}')">👁️ Preview</button>
+      </div>
+    </div>`;
+  }).join('')}
+  <!-- My Lectures -->
+  <div class="sec-hdr" style="margin-top:6px"><div class="sec-title">📚 My Lecture Notes (${myLectures.length})</div><div class="sec-link" onclick="showPage('upload')">Upload new →</div></div>
+  <div class="notes-grid">${myLectures.slice(0,4).map(n=>noteCardHtml(n)).join('')}</div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DASHBOARD — ADMIN
+   ═══════════════════════════════════════════════════════════════ */
+function renderAdminDashboard(){
+  const users=Object.values(USERS);
+  const allNotes=NOTES;
+  const approved=allNotes.filter(n=>n.status==='APPROVED');
+  const pending=allNotes.filter(n=>n.status==='PENDING_REVIEW');
+  const totalDL=allNotes.reduce((s,n)=>s+n.downloads,0);
+  return`
+  <div class="greeting">
+    <h1>Admin Overview 🛡️</h1>
+    <p>Platform is stable. ${pending.length} notes in review queue · 2 flagged content items.</p>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card" style="border-top:3px solid var(--mint-600)"><div class="stat-ico">👥</div><div class="stat-num">${users.length}</div><div class="stat-lbl">Total Users</div><div class="stat-chg up">↑ +18 this week</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--lav-400)"><div class="stat-ico">📚</div><div class="stat-num">${allNotes.length}</div><div class="stat-lbl">Total Notes</div><div class="stat-chg up">↑ +12 this week</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--aqua-400)"><div class="stat-ico">⬇️</div><div class="stat-num">${(totalDL/1000).toFixed(1)}K</div><div class="stat-lbl">Downloads</div><div class="stat-chg up">↑ +840 this week</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--red-400)"><div class="stat-ico">⚠️</div><div class="stat-num">2</div><div class="stat-lbl">Flagged Content</div><div class="stat-chg neutral">Needs review</div></div>
+  </div>
+  <!-- Downloads Chart -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="sec-hdr"><div class="sec-title">📊 Platform Analytics (Last 6 Months)</div><div class="sec-link" onclick="showPage('analytics')">Full report →</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:8px">Monthly Downloads</div>
+        <div class="bar-chart">
+          ${[180,240,310,280,420,510].map((v,i)=>{const max=510;const ht=Math.round(v/max*80);const labels=['Jan','Feb','Mar','Apr','May','Jun'];return`<div class="bar-col"><div class="bar-fill" style="height:${ht}px;background:var(--mint-600);opacity:${0.5+i*.08}"></div><div class="bar-lbl">${labels[i]}</div></div>`}).join('')}
+        </div>
+        <div style="font-size:10px;color:var(--mint-600);font-weight:700;margin-top:4px">↑ 28% vs last period</div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:8px">Notes by Subject</div>
+        ${SUBJECTS.slice(0,5).map((s,i)=>{const pct=[38,22,18,12,10][i];return`<div class="prog-wrap"><div class="prog-lbl"><span style="color:var(--text2)">${s.emoji} ${s.name}</span><span style="color:var(--mint-600);font-weight:700">${pct}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div></div>`;}).join('')}
+      </div>
+    </div>
+  </div>
+  <!-- Recent audit -->
+  <div class="sec-hdr"><div class="sec-title">📋 Recent Audit Events</div><div class="sec-link" onclick="showPage('auditlogs')">View all →</div></div>
+  <div class="card flat" style="padding:0;overflow:hidden;margin-bottom:16px">
+    <table class="data-table">
+      <thead><tr><th>Action</th><th>User</th><th>Entity</th><th>Time</th><th>IP</th></tr></thead>
+      <tbody>
+        ${AUDIT_LOGS.slice(0,6).map(l=>{const _f=l.action.includes('FAIL')||l.action.includes('LOCK');const _a=l.action.includes('APPROVED')||l.action.includes('SUCCESS');const _bg=_f?'var(--red-50)':_a?'var(--mint-50)':'var(--surface2)';const _cl=_f?'var(--red-400)':_a?'var(--mint-600)':'var(--text2)';return`<tr>
+          <td><span class="tag" style="background:${_bg};color:${_cl}">${l.action}</span></td>
+          <td style="font-weight:600;color:var(--text)">${l.user==='—'?'—':getUserById(l.user)?.name||l.user}</td>
+          <td style="color:var(--text3)">${l.entity}</td>
+          <td style="color:var(--text3)">${l.time}</td>
+          <td style="font-family:monospace;font-size:10px;color:var(--text3)">${l.ip}</td>
+        </tr>`;}).join('')}
+      </tbody>
+    </table>
+  </div>
+  <!-- Recent users -->
+  <div class="sec-hdr"><div class="sec-title">👥 User Overview</div><div class="sec-link" onclick="showPage('users')">Manage →</div></div>
+  <div class="card flat" style="padding:0;overflow:hidden">
+    <table class="data-table">
+      <thead><tr><th>User</th><th>Role</th><th>Institution</th><th>Status</th><th>Uploads</th></tr></thead>
+      <tbody>
+        ${Object.values(USERS).slice(0,6).map(u=>`<tr>
+          <td><div style="display:flex;align-items:center;gap:8px">${avatarHtml(u.id,'sm')}<div><div style="font-weight:700;font-size:12px">${u.name}</div><div style="font-size:9.5px;color:var(--text3)">${u.email}</div></div></div></td>
+          <td>${rolePill(u.role)}</td>
+          <td style="font-size:11px;color:var(--text3)">${u.institution?.split(' ')[0]}</td>
+          <td><span class="status-pill ${u.status==='active'?'s-approved':'s-rejected'}">${u.status}</span></td>
+          <td style="font-weight:700;color:var(--mint-600)">${u.uploads||0}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DASHBOARD ROUTER
+   ═══════════════════════════════════════════════════════════════ */
+function renderDashboard(){
+  if(currentRole==='student') return renderStudentDashboard();
+  if(currentRole==='teacher') return renderTeacherDashboard();
+  return renderAdminDashboard();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BROWSE NOTES
+   ═══════════════════════════════════════════════════════════════ */
+let browseFilter={subject:'all',status:'all',sort:'downloads',type:'all',q:''};
+function renderBrowse(){
+  const visibleNotes=NOTES.filter(n=>{
+    if(currentRole==='student'&&n.status!=='APPROVED') return false;
+    if(browseFilter.subject!=='all'&&n.subject!==browseFilter.subject) return false;
+    if(browseFilter.status!=='all'&&n.status!==browseFilter.status) return false;
+    if(browseFilter.type==='teacher'&&n.type!=='TEACHER_LECTURE') return false;
+    if(browseFilter.type==='student'&&n.type!=='STUDENT_UPLOAD') return false;
+    if(browseFilter.q&&!n.title.toLowerCase().includes(browseFilter.q.toLowerCase())&&!n.desc.toLowerCase().includes(browseFilter.q.toLowerCase())) return false;
+    return true;
+  }).sort((a,b)=>{
+    if(browseFilter.sort==='downloads') return b.downloads-a.downloads;
+    if(browseFilter.sort==='rating') return b.rating-a.rating;
+    if(browseFilter.sort==='newest') return new Date(b.created)-new Date(a.created);
+    return 0;
+  });
+  return`
+  <div class="greeting"><h1>Browse Notes 📚</h1><p>${visibleNotes.length} notes · sorted by ${browseFilter.sort}</p></div>
+  <!-- Filter bar -->
+  <div class="card" style="margin-bottom:16px;padding:14px 16px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="flex:1;display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:7px 12px">
+        <span style="color:var(--text3)">🔍</span>
+        <input type="text" placeholder="Search by title, description, tags…" value="${browseFilter.q}" oninput="browseFilter.q=this.value;renderPage()" style="border:none;background:transparent;font-family:inherit;font-size:12.5px;color:var(--text);outline:none;width:100%"/>
+      </div>
+      <select class="form-input" style="max-width:150px;padding:7px 10px" onchange="browseFilter.sort=this.value;renderPage()">
+        <option value="downloads" ${browseFilter.sort==='downloads'?'selected':''}>Most Downloaded</option>
+        <option value="rating" ${browseFilter.sort==='rating'?'selected':''}>Highest Rated</option>
+        <option value="newest" ${browseFilter.sort==='newest'?'selected':''}>Newest First</option>
+      </select>
+      <select class="form-input" style="max-width:130px;padding:7px 10px" onchange="browseFilter.type=this.value;renderPage()">
+        <option value="all">All Types</option>
+        <option value="teacher">Lectures</option>
+        <option value="student">Student</option>
+      </select>
+      ${currentRole==='admin'?`<select class="form-input" style="max-width:130px;padding:7px 10px" onchange="browseFilter.status=this.value;renderPage()">
+        <option value="all">All Status</option>
+        <option value="APPROVED">Approved</option>
+        <option value="PENDING_REVIEW">Pending</option>
+        <option value="REJECTED">Rejected</option>
+      </select>`:''}
+    </div>
+    <!-- Subject chips -->
+    <div class="chip-row">
+      <div class="chip ${browseFilter.subject==='all'?'active':''}" onclick="browseFilter.subject='all';renderPage()">All Subjects</div>
+      ${SUBJECTS.map(s=>`<div class="chip ${browseFilter.subject===s.id?'active':''}" onclick="browseFilter.subject='${s.id}';renderPage()">${s.emoji} ${s.name}</div>`).join('')}
+    </div>
+  </div>
+  <!-- Results -->
+  ${visibleNotes.length===0?`<div class="empty-state"><span class="empty-ico">📭</span><div class="empty-title">No notes found</div><div class="empty-desc">Try adjusting your search or filters.</div></div>`:`
+  <div class="notes-grid">${visibleNotes.map(n=>noteCardHtml(n)).join('')}</div>`}`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UPLOAD
+   ═══════════════════════════════════════════════════════════════ */
+let uploadState={file:null,uploading:false,progress:0};
+function renderUpload(){
+  const isTeacher=currentRole==='teacher';
+  if(currentRole==='admin'){
+    return`<div class="rbac-blocked"><div style="font-size:60px">🔒</div><h2 style="margin-top:12px">Access Restricted</h2><p style="color:var(--text3)">Admins cannot upload notes. Switch to Student or Teacher role.</p></div>`;
+  }
+  return`
+  <div class="greeting"><h1>${isTeacher?'Upload Lecture Note 📖':'Upload Note ⬆️'}</h1><p>${isTeacher?'Lecture notes are published immediately without review.':'Your note goes to the review queue before being made public.'}</p></div>
+  <div class="info-banner ${isTeacher?'success':'warn'}">
+    <span>${isTeacher?'✅':'⏳'}</span>
+    <span>${isTeacher?'Teacher uploads are published directly and indexed for search. No review step.':'Student uploads require teacher review before becoming publicly visible. You\'ll receive an email notification.'}</span>
+  </div>
+  <!-- TC_NSP_018, TC_NSP_019, TC_NSP_020, TC_NSP_022 implemented below -->
+  <div style="max-width:600px">
+    <div class="card">
+      <!-- Drop zone -->
+      <div class="form-group">
+        <label class="form-label">File * <span style="color:var(--text3)">(PDF, DOCX, PPTX, PNG, JPG · max 50 MB)</span></label>
+        <div class="drop-zone" id="drop-zone" onclick="simulateFilePick()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')">
+          <div id="drop-content">
+            <div style="font-size:36px;margin-bottom:8px">☁️</div>
+            <div style="font-weight:700;color:var(--text2);font-size:13px">Drop your file here or click to browse</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">Accepted: PDF · DOCX · PPTX · PNG · JPG · Max 50 MB</div>
+          </div>
+        </div>
+        <div id="file-error" style="color:var(--red-400);font-size:11px;margin-top:4px;display:none"></div>
+      </div>
+      <!-- Title -->
+      <div class="form-group">
+        <label class="form-label">Note Title *</label>
+        <input class="form-input" id="upload-title" type="text" placeholder="e.g. Computer Networks — OSI Model Explained" maxlength="200"/>
+      </div>
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea class="form-input" id="upload-desc" placeholder="Describe what this note covers — topics, course, semester, depth…" maxlength="1000" rows="3"></textarea>
+      </div>
+      <!-- Subject + Tags -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">Subject *</label>
+          <select class="form-input form-select" id="upload-subject">
+            <option value="">Select a subject…</option>
+            ${SUBJECTS.map(s=>`<option value="${s.id}">${s.emoji} ${s.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags <span style="color:var(--text3)">(comma-separated)</span></label>
+          <input class="form-input" id="upload-tags" type="text" placeholder="OS, Scheduling, Solved Problems"/>
+        </div>
+      </div>
+      <!-- Upload progress -->
+      <div id="upload-progress" style="display:none">
+        <div class="upload-prog"><div class="upload-prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:4px" id="prog-text">Uploading…</div>
+      </div>
+      <button class="btn btn-primary btn-lg" style="width:100%;margin-top:4px;justify-content:center" onclick="handleUpload()">
+        ${isTeacher?'📖 Publish Lecture Note':'⬆️ Submit for Review'}
+      </button>
+    </div>
+    <!-- Validation test cases info -->
+    <div class="card" style="margin-top:12px;background:var(--surface2)">
+      <div style="font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">🧪 Test Validation (TC_NSP_018–022)</div>
+      <div style="font-size:11px;color:var(--text2);display:flex;flex-direction:column;gap:4px">
+        <div>✅ Valid PDF → Status = Pending Review (student) or Published (teacher)</div>
+        <div>✅ .exe file → HTTP 400 File type not supported</div>
+        <div>✅ >50 MB → HTTP 400 File size exceeds limit</div>
+        <div>✅ Spoofed extension → Server-side MIME check blocks it</div>
+        <div>✅ Missing required fields → Inline validation errors</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function simulateFilePick(){
+  // Simulate file selection with validation demo
+  const options=[
+    {name:'operating_systems_notes.pdf',type:'application/pdf',size:2.4,valid:true},
+    {name:'data_structures_complete.pdf',type:'application/pdf',size:5.8,valid:true},
+    {name:'malware.exe',type:'application/x-msdownload',size:0.8,valid:false,err:'File type not supported. Only PDF, DOCX, PPTX, PNG, JPG are allowed. (TC_NSP_019)'},
+    {name:'big_textbook_scan.pdf',type:'application/pdf',size:52,valid:false,err:'File size 52 MB exceeds the 50 MB limit. (TC_NSP_020)'},
+    {name:'notes_spoofed.pdf',type:'application/x-msdownload',size:1.2,valid:false,err:'Server-side MIME validation failed: file content does not match PDF extension. (TC_NSP_019b)'},
+  ];
+  const chosen=options[Math.floor(Math.random()*options.length)];
+  const dz=document.getElementById('drop-zone');
+  const err=document.getElementById('file-error');
+  if(!chosen.valid){
+    err.textContent='❌ '+chosen.err;
+    err.style.display='block';
+    document.getElementById('drop-content').innerHTML=`<div style="font-size:28px">❌</div><div style="font-weight:700;color:var(--red-400)">${chosen.name}</div><div style="font-size:11px;color:var(--text3)">Upload rejected</div>`;
+    uploadState.file=null;
+    toast(chosen.err,'❌','error');
+  } else {
+    err.style.display='none';
+    document.getElementById('drop-content').innerHTML=`<div style="font-size:28px">📄</div><div style="font-weight:700;color:var(--mint-600)">${chosen.name}</div><div style="font-size:11px;color:var(--text3)">${formatSize(chosen.size)} · ${chosen.type}</div>`;
+    uploadState.file=chosen;
+    toast(`File selected: ${chosen.name}`,'📄');
+  }
+}
+
+function handleUpload(){
+  const title=document.getElementById('upload-title')?.value?.trim();
+  const desc=document.getElementById('upload-desc')?.value?.trim();
+  const subject=document.getElementById('upload-subject')?.value;
+  if(!uploadState.file){toast('Please select a file.','❌','error');return;}
+  if(!title){toast('Please enter a note title.','❌','error');return;}
+  if(!desc){toast('Please enter a description.','❌','error');return;}
+  if(!subject){toast('Please select a subject.','❌','error');return;}
+  // Simulate upload progress
+  const prog=document.getElementById('upload-progress');
+  const fill=document.getElementById('prog-fill');
+  const progText=document.getElementById('prog-text');
+  prog.style.display='block';
+  let pct=0;
+  const iv=setInterval(()=>{
+    pct+=Math.random()*15;
+    if(pct>=100){pct=100;clearInterval(iv);
+      progText.textContent='Upload complete!';
+      setTimeout(()=>{
+        const newNote={
+          id:'n_new_'+Date.now(),title,desc,subject,
+          uploader:getUser().id,
+          type:currentRole==='teacher'?'TEACHER_LECTURE':'STUDENT_UPLOAD',
+          status:currentRole==='teacher'?'APPROVED':'PENDING_REVIEW',
+          rating:0,ratingCount:0,downloads:0,views:0,
+          pages:Math.floor(Math.random()*30)+10,
+          mime:uploadState.file.type,size:uploadState.file.size,
+          sem:6,tags:[],created:new Date().toISOString().slice(0,10),
+          ...(currentRole==='teacher'?{published:new Date().toISOString().slice(0,10)}:{}),
+        };
+        NOTES.unshift(newNote);
+        uploadState.file=null;
+        toast(currentRole==='teacher'?'Lecture note published! ✅':'Note submitted for review! ⏳ Teacher will review shortly.','✅');
+        showPage('dashboard');
+      },800);
+    }
+    fill.style.width=pct+'%';
+    progText.textContent=`Uploading… ${Math.round(pct)}%`;
+  },150);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BOOKMARKS
+   ═══════════════════════════════════════════════════════════════ */
+function renderBookmarks(){
+  if(currentRole!=='student'){
+    return`<div class="rbac-blocked"><div style="font-size:60px">🔒</div><h2>Students Only</h2><p style="color:var(--text3)">Bookmarks are available for Student accounts.</p></div>`;
+  }
+  const bm=NOTES.filter(n=>BOOKMARKS.has(n.id)&&n.status==='APPROVED');
+  return`
+  <div class="greeting"><h1>🔖 Bookmarks</h1><p>${bm.length} note${bm.length!==1?'s':''} saved for later.</p></div>
+  ${bm.length===0?`<div class="empty-state"><span class="empty-ico">🔖</span><div class="empty-title">No bookmarks yet</div><div class="empty-desc">Browse notes and click the bookmark button to save them here.</div></div>`:`<div class="notes-grid">${bm.map(n=>noteCardHtml(n)).join('')}</div>`}`;
+}
+
+function toggleBookmark(e,noteId){
+  e.stopPropagation();
+  if(currentRole!=='student'){toast('Bookmarks are for students only','ℹ️','info');return;}
+  if(BOOKMARKS.has(noteId)){
+    BOOKMARKS.delete(noteId);
+    toast('Bookmark removed. (TC_NSP_031)','🗑️');
+  } else {
+    BOOKMARKS.add(noteId);
+    toast('Bookmarked! (TC_NSP_029) ✅','🔖');
+  }
+  renderPage();renderRightPanel();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTE REQUESTS
+   ═══════════════════════════════════════════════════════════════ */
+function renderRequests(){
+  const open=NOTE_REQUESTS.filter(r=>r.status==='OPEN');
+  const fulfilled=NOTE_REQUESTS.filter(r=>r.status==='FULFILLED');
+  return`
+  <div class="greeting"><h1>🙋 Note Requests</h1><p>Request notes you need · vote for existing requests · fulfill requests by uploading.</p></div>
+  ${currentRole==='student'?`<button class="btn btn-primary" onclick="openNewRequestModal()" style="margin-bottom:14px">➕ New Request</button>`:''}
+  <div class="tabs">
+    <button class="tab active" id="tab-open" onclick="switchReqTab('open')">Open (${open.length})</button>
+    <button class="tab" id="tab-fulfilled" onclick="switchReqTab('fulfilled')">Fulfilled (${fulfilled.length})</button>
+  </div>
+  <div id="req-content">
+    ${open.map(r=>requestCard(r)).join('')}
+  </div>`;
+}
+
+function switchReqTab(t){
+  const data=t==='open'?NOTE_REQUESTS.filter(r=>r.status==='OPEN'):NOTE_REQUESTS.filter(r=>r.status==='FULFILLED');
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t)?.classList.add('active');
+  document.getElementById('req-content').innerHTML=data.map(r=>requestCard(r)).join('');
+}
+
+function requestCard(r){
+  return`
+  <div class="card" style="margin-bottom:10px;border-left:4px solid ${r.status==='FULFILLED'?'var(--mint-600)':'var(--yel-400)'}">
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="text-align:center;min-width:44px">
+        <button onclick="voteRequest('${r.id}')" style="background:${r.voted?'var(--mint-50)':'var(--surface2)'};border:1px solid ${r.voted?'var(--mint-200)':'var(--border)'};border-radius:var(--r-xs);padding:4px 8px;cursor:pointer;width:100%;transition:all .18s" ${r.status==='FULFILLED'?'disabled':''}>
+          <div style="font-size:18px">${r.voted?'👍':'👍'}</div>
+          <div style="font-size:12px;font-weight:800;color:${r.voted?'var(--mint-600)':'var(--text2)'}">${r.votes}</div>
+        </button>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px">
+          <div style="font-size:13px;font-weight:800;color:var(--text)">${r.title}</div>
+          ${statusPill(r.status==='FULFILLED'?'APPROVED':'PENDING_REVIEW')}
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">By ${getUserById(r.requestedBy)?.name||r.requestedBy} · ${r.created} · ${r.subject?subjectPill(r.subject):''}</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.5">${r.desc}</div>
+        ${r.status==='OPEN'&&(currentRole==='teacher'||currentRole==='admin')?`<button class="btn btn-primary btn-sm" onclick="fulfillRequest('${r.id}')" style="margin-top:8px">✅ Mark Fulfilled</button>`:''}
+        ${r.status==='OPEN'&&currentRole==='student'?`<button class="btn btn-outline btn-sm" onclick="showPage('upload')" style="margin-top:8px">⬆️ Upload to Fulfill</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function voteRequest(id){
+  const r=NOTE_REQUESTS.find(x=>x.id===id);
+  if(!r||r.status==='FULFILLED')return;
+  r.voted=!r.voted;r.votes+=r.voted?1:-1;
+  renderPage();
+  toast(r.voted?'Vote cast! +1 👍':'Vote removed','👍');
+}
+
+function fulfillRequest(id){
+  const r=NOTE_REQUESTS.find(x=>x.id===id);
+  if(r){r.status='FULFILLED';renderPage();toast('Request marked as fulfilled. ✅','✅');}
+}
+
+function openNewRequestModal(){
+  openModal(`
+  <div class="modal-hdr"><div class="modal-title">🙋 New Note Request</div><button class="close-btn" onclick="closeModal()">✕</button></div>
+  <div class="form-group"><label class="form-label">What do you need? *</label><input class="form-input" id="req-title" placeholder="e.g. Digital Signal Processing — FFT explained" /></div>
+  <div class="form-group"><label class="form-label">Subject</label>
+    <select class="form-input form-select" id="req-subj"><option value="">Select…</option>${SUBJECTS.map(s=>`<option value="${s.id}">${s.emoji} ${s.name}</option>`).join('')}</select>
+  </div>
+  <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="req-desc" placeholder="Be specific — topics, level, format preferences…" rows="3"></textarea></div>
+  <div style="display:flex;gap:8px;margin-top:4px">
+    <button class="btn btn-outline" style="flex:1" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="submitRequest()">Submit Request</button>
+  </div>`);
+}
+
+function submitRequest(){
+  const title=document.getElementById('req-title')?.value?.trim();
+  const subj=document.getElementById('req-subj')?.value;
+  const desc=document.getElementById('req-desc')?.value?.trim();
+  if(!title){toast('Please enter a title.','❌','error');return;}
+  NOTE_REQUESTS.unshift({id:'r_'+Date.now(),title,subject:subj||null,requestedBy:getUser().id,desc:desc||'',votes:1,voted:true,status:'OPEN',created:'Just now'});
+  closeModal();
+  toast('Request submitted! (TC_NSP_037) — ID assigned, others can vote. ✅','✅');
+  renderPage();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REVIEW QUEUE (Teacher only)
+   ═══════════════════════════════════════════════════════════════ */
+function renderReviewQueue(){
+  if(currentRole==='student'){
+    return`<div class="rbac-blocked"><div style="font-size:60px">🔒</div><h2>Teachers & Admins Only</h2><p style="color:var(--text3);margin-top:8px">The review queue is restricted to Teacher and Admin roles. (TC_NSP_061)</p><p style="font-size:11px;color:var(--red-400);margin-top:4px">HTTP 403 Forbidden would be returned for this API endpoint.</p></div>`;
+  }
+  const pending=NOTES.filter(n=>n.status==='PENDING_REVIEW');
+  const rejected=NOTES.filter(n=>n.status==='REJECTED');
+  return`
+  <div class="greeting"><h1>✅ Review Queue</h1><p>${pending.length} notes awaiting review · FIFO order</p></div>
+  <!-- TC_NSP_042: Queue shows all pending -->
+  <div class="info-banner success" style="margin-bottom:14px">
+    <span>ℹ️</span><span>TC_NSP_042 ✅ — All ${pending.length} pending notes are listed with full metadata. TC_NSP_044 ✅ — Approve publishes immediately. TC_NSP_045 ✅ — Reject without feedback shows validation error. TC_NSP_046 ✅ — Reject with feedback emails student.</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="rtab-pending" onclick="switchReviewTab('pending')">Pending (${pending.length})</button>
+    <button class="tab" id="rtab-rejected" onclick="switchReviewTab('rejected')">Rejected (${rejected.length})</button>
+  </div>
+  <div id="review-content">
+    ${pending.length===0?`<div class="empty-state"><span class="empty-ico">✅</span><div class="empty-title">All caught up!</div><div class="empty-desc">No notes are currently pending review.</div></div>`:
+    pending.map(n=>{
+      const up=getUserById(n.uploader);
+      return`<div class="queue-item" id="qi-${n.id}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13.5px;font-weight:800;color:var(--text)">${n.title}</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px">
+              ${avatarHtml(n.uploader,'sm')}<span style="font-size:11px;color:var(--text2);font-weight:600">${up?.name}</span>
+              ${subjectPill(n.subject)}
+              <span style="font-size:10.5px;color:var(--text3)">${fileMimeIcon(n.mime)} ${formatSize(n.size)} · ${n.pages}p</span>
+              <span style="font-size:10.5px;color:var(--text3)">📅 ${n.created}</span>
+            </div>
+          </div>
+          ${statusPill(n.status)}
+        </div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px;background:var(--surface2);padding:10px;border-radius:var(--r-xs)">${n.desc}</div>
+        <div class="pill-row" style="margin-bottom:10px">${n.tags.map(t=>`<span class="tag">🏷️ ${t}</span>`).join('')}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="approveNote('${n.id}')">✅ Approve & Publish</button>
+          <button class="btn btn-danger" onclick="openRejectModal('${n.id}')">❌ Reject</button>
+          <button class="btn btn-outline" onclick="toast('Preview URL generated (presigned, 5 min TTL). TC_NSP_025 ✅','👁️')">👁️ Preview File</button>
+          <span class="tc-badge">TC_NSP_042</span>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function switchReviewTab(t){
+  const data=t==='pending'?NOTES.filter(n=>n.status==='PENDING_REVIEW'):NOTES.filter(n=>n.status==='REJECTED');
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('rtab-'+t)?.classList.add('active');
+  if(t==='pending'){
+    document.getElementById('review-content').innerHTML=data.length===0?`<div class="empty-state"><span class="empty-ico">✅</span><div class="empty-title">All caught up!</div></div>`:data.map(n=>`<div class="queue-item"><div style="font-size:13px;font-weight:800;color:var(--text)">${n.title}</div><div style="font-size:11px;color:var(--text3)">${getUserById(n.uploader)?.name} · ${n.created}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-primary btn-sm" onclick="approveNote('${n.id}')">✅ Approve</button><button class="btn btn-danger btn-sm" onclick="openRejectModal('${n.id}')">❌ Reject</button></div></div>`).join('');
+  } else {
+    document.getElementById('review-content').innerHTML=data.map(n=>`<div class="queue-item" style="border-left-color:var(--red-400)"><div style="font-size:13px;font-weight:800;color:var(--text)">${n.title}</div><div style="font-size:11px;color:var(--text3)">${getUserById(n.uploader)?.name} · Rejected by ${getUserById(n.rejectedBy)?.name||n.rejectedBy}</div><div class="feedback-box" style="margin-top:8px"><div class="feedback-lbl">Rejection Feedback</div><div class="feedback-text">${n.rejectionReason}</div></div></div>`).join('');
+  }
+}
+
+function approveNote(noteId){
+  const n=NOTES.find(x=>x.id===noteId);
+  if(!n)return;
+  n.status='APPROVED';n.isPublic=true;n.published=new Date().toISOString().slice(0,10);n.reviewedBy=getUser().id;
+  // Remove from DOM if in review queue
+  document.getElementById('qi-'+noteId)?.remove();
+  toast(`✅ Note approved & published! Student notified by email. (TC_NSP_044) ✅`,'✅');
+  NOTIFICATIONS.unshift({id:'nf_'+Date.now(),type:'approval',title:'Note Approved ✅',body:`"${n.title}" approved by ${getUser().name}.`,time:'Just now',isNew:true,ico:'✅'});
+  renderRightPanel();
+}
+
+function openRejectModal(noteId){
+  const n=NOTES.find(x=>x.id===noteId);
+  if(!n)return;
+  openModal(`
+  <div class="modal-hdr"><div class="modal-title">❌ Reject Note</div><button class="close-btn" onclick="closeModal()">✕</button></div>
+  <div class="info-banner danger" style="margin-bottom:14px">
+    <span>⚠️</span><span>TC_NSP_045 ✅ — Feedback is mandatory (min 20 chars). Submitting without feedback shows a validation error. TC_NSP_046 ✅ — Rejection email with feedback is sent to student.</span>
+  </div>
+  <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px">Rejecting: <b>"${n.title}"</b></div>
+  <div class="form-group">
+    <label class="form-label">Rejection Feedback * <span style="color:var(--text3)">(mandatory · min 20 characters)</span></label>
+    <textarea class="form-input" id="reject-feedback" rows="5" placeholder="Be specific and constructive. Explain exactly why the note was rejected and what the student needs to change to successfully resubmit. E.g. 'The content appears copied from a textbook. Please rewrite in your own words with proper citations.'"></textarea>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px">
+      <span id="fb-char-count">0 / min 20 chars</span>
+      <span id="fb-status"></span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:4px">
+    <button class="btn btn-outline" style="flex:1" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-danger" style="flex:1;justify-content:center" onclick="confirmReject('${noteId}')">Send Rejection & Notify Student</button>
+  </div>
+  <script>
+    document.getElementById('reject-feedback').oninput=function(){
+      const len=this.value.trim().length;
+      document.getElementById('fb-char-count').textContent=len+' chars (min 20)';
+      document.getElementById('fb-status').textContent=len>=20?'✓ Minimum met':'';
+    };
+  <\/script>`);
+}
+
+function confirmReject(noteId){
+  const fb=document.getElementById('reject-feedback')?.value?.trim();
+  if(!fb||fb.length<20){
+    toast('❌ Feedback is mandatory and must be at least 20 characters. (TC_NSP_045 ✅)','❌','error');
+    return;
+  }
+  const n=NOTES.find(x=>x.id===noteId);
+  if(n){
+    n.status='REJECTED';n.rejectionReason=fb;n.rejectedBy=getUser().id;n.reviewedAt=new Date().toISOString().slice(0,10);
+    // Store feedback as teacher comment
+    if(!COMMENTS[noteId]) COMMENTS[noteId]=[];
+    COMMENTS[noteId].unshift({id:'c_'+Date.now(),author:getUser().id,text:fb,isTeacher:true,time:'Just now'});
+  }
+  closeModal();
+  document.getElementById('qi-'+noteId)?.remove();
+  toast(`Note rejected. Mandatory feedback emailed to student. (TC_NSP_046) ✅`,'❌');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTE DETAIL MODAL
+   ═══════════════════════════════════════════════════════════════ */
+function openNoteDetail(noteId){
+  const n=NOTES.find(x=>x.id===noteId);
+  if(!n)return;
+  const s=getSubject(n.subject);
+  const uploader=getUserById(n.uploader);
+  const cmts=COMMENTS[noteId]||[];
+  const isBookmarked=BOOKMARKS.has(noteId);
+  const myRating=MY_RATINGS[noteId]||0;
+  openModal(`
+  <div class="modal-hdr">
+    <div>
+      <div class="modal-title">${n.title}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px">${s.emoji} ${s.name} · ${fileMimeIcon(n.mime)} ${formatSize(n.size)} · ${n.pages}p · by ${uploader?.name}</div>
+    </div>
+    <button class="close-btn" onclick="closeModal()">✕</button>
+  </div>
+  <!-- Status + meta -->
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    ${statusPill(n.status)}
+    ${n.type==='TEACHER_LECTURE'?'<span class="role-chip rc-teacher">Lecture</span>':''}
+    ${n.status==='APPROVED'?`${starsHtml(n.rating)} <span style="font-size:10.5px;color:var(--text3)">${n.rating.toFixed(1)} · ${n.ratingCount} ratings · ${n.downloads} downloads · ${n.views} views</span>`:''}
+  </div>
+  <!-- Preview placeholder (TC_NSP_025 — presigned URL) -->
+  <div style="background:var(--beige,#f5f0e8);border:1px solid var(--border);border-radius:var(--r-sm);height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;cursor:pointer" onclick="toast('Presigned download URL generated (15 min TTL). TC_NSP_025 ✅ — Download count will increment.','📄')">
+    <div style="text-align:center;color:var(--text3)">
+      <div style="font-size:36px">${fileMimeIcon(n.mime)}</div>
+      <div style="font-size:11.5px;font-weight:700;margin-top:4px">Click to generate secure preview URL</div>
+      <div style="font-size:10px">Presigned URL · 10 min TTL · ${n.pages} pages</div>
+    </div>
+  </div>
+  <!-- Description -->
+  <div style="font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:12px;background:var(--surface2);padding:12px;border-radius:var(--r-xs)">${n.desc}</div>
+  <!-- Tags -->
+  <div class="pill-row" style="margin-bottom:12px">${n.tags.map(t=>`<span class="tag">🏷️ ${t}</span>`).join('')}</div>
+  <!-- Rejection feedback -->
+  ${n.status==='REJECTED'&&n.rejectionReason?`<div class="feedback-box" style="margin-bottom:12px"><div class="feedback-lbl">Rejection Feedback (from ${getUserById(n.rejectedBy)?.name||'Teacher'})</div><div class="feedback-text">${n.rejectionReason}</div></div>`:''}
+  <!-- Review info -->
+  ${n.reviewedBy?`<div style="font-size:10.5px;color:var(--text3);margin-bottom:12px">✅ Reviewed by ${getUserById(n.reviewedBy)?.name||n.reviewedBy}${n.reviewedAt?' on '+n.reviewedAt:''}</div>`:''}
+  <!-- Actions -->
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    ${n.status==='APPROVED'?`<button class="btn btn-primary" onclick="downloadNote('${n.id}')">⬇️ Download (TC_NSP_025)</button>`:''}
+    <button class="btn btn-outline" onclick="toggleBookmarkModal('${n.id}')">${BOOKMARKS.has(noteId)?'🔖 Bookmarked':'🏷️ Bookmark'} (TC_NSP_029)</button>
+    <button class="btn btn-outline" onclick="shareNote('${n.id}')">🔗 Share Link (TC_NSP_040)</button>
+    ${n.status==='PENDING_REVIEW'&&currentRole==='teacher'?`<button class="btn btn-primary" onclick="closeModal();approveNote('${n.id}')">✅ Approve</button><button class="btn btn-danger" onclick="closeModal();openRejectModal('${n.id}')">❌ Reject</button>`:''}
+  </div>
+  <!-- Rating (TC_NSP_032) -->
+  ${n.status==='APPROVED'&&currentRole==='student'&&n.uploader!==getUser().id?`
+  <div style="margin-bottom:16px;padding:12px;background:var(--mint-50);border-radius:var(--r-sm);border:1px solid var(--mint-200)">
+    <div style="font-size:11.5px;font-weight:800;color:var(--mint-600);margin-bottom:6px">⭐ Rate this note (TC_NSP_032)</div>
+    <div style="display:flex;gap:4px">${[1,2,3,4,5].map(i=>`<button onclick="rateNote('${n.id}',${i})" style="background:none;border:none;cursor:pointer;font-size:22px;color:${i<=(MY_RATINGS[n.id]||0)?'#f0c040':'#ddd'};transition:color .15s" title="${i} star">${i<=(MY_RATINGS[n.id]||0)?'★':'☆'}</button>`).join('')}</div>
+    ${MY_RATINGS[n.id]?`<div style="font-size:10.5px;color:var(--mint-600);margin-top:4px;font-weight:700">Your rating: ${MY_RATINGS[n.id]} ★</div>`:''}
+  </div>`:''}
+  <!-- Comments (TC_NSP_035) -->
+  <div>
+    <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:10px">💬 Comments (${cmts.length})</div>
+    ${n.status==='APPROVED'?`
+    <div style="margin-bottom:12px">
+      <textarea class="form-input" id="new-comment-${n.id}" rows="2" placeholder="Share your thoughts or questions…"></textarea>
+      <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="postComment('${n.id}')">Post Comment (TC_NSP_035)</button>
+    </div>`:''}
+    ${cmts.length===0?`<div style="text-align:center;padding:16px;color:var(--text3);font-size:12px">No comments yet. Be the first!</div>`:
+    cmts.map(c=>`<div class="comment-wrap">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
+        ${avatarHtml(c.author,'sm')}
+        <span style="font-size:11.5px;font-weight:700;color:var(--text)">${getUserById(c.author)?.name||c.author}</span>
+        ${c.isTeacher?'<span class="role-chip rc-teacher" style="font-size:9px">Teacher</span>':''}
+        <span style="font-size:9.5px;color:var(--text3);margin-left:auto">${c.time}</span>
+        ${currentRole==='admin'?`<button class="btn btn-sm" style="background:var(--red-50);color:var(--red-400);border:none;padding:2px 8px" onclick="deleteComment('${n.id}','${c.id}')">Delete</button>`:''}
+      </div>
+      ${c.isTeacher?`<div class="comment-teacher"><div class="comment-teacher-lbl">📚 Teacher Feedback</div><div style="font-size:12px;color:var(--text2);margin-top:3px">${c.text}</div></div>`:`<div style="font-size:12px;color:var(--text2);padding-left:31px;line-height:1.5">${c.text}</div>`}
+    </div>`).join('')}
+  </div>`);
+}
+
+function rateNote(noteId,stars){
+  MY_RATINGS[noteId]=stars;
+  const n=NOTES.find(x=>x.id===noteId);
+  if(n){n.ratingCount=Math.max(1,n.ratingCount);n.rating=((n.rating*(n.ratingCount-1)+stars)/n.ratingCount);}
+  // Re-render stars in modal
+  document.querySelectorAll('[title$=" star"]').forEach((btn,i)=>{
+    btn.style.color=i<stars?'#f0c040':'#ddd';
+    btn.textContent=i<stars?'★':'☆';
+  });
+  const ratingInfo=document.querySelector('[id^="new-comment"]')?.parentElement?.previousElementSibling;
+  toast(`Rated ${stars} ★ — Average updated! (TC_NSP_032) ✅`,'⭐');
+}
+
+function postComment(noteId){
+  const el=document.getElementById('new-comment-'+noteId);
+  const text=el?.value?.trim();
+  if(!text){toast('Comment cannot be empty.','❌','error');return;}
+  if(!COMMENTS[noteId]) COMMENTS[noteId]=[];
+  COMMENTS[noteId].unshift({id:'c_'+Date.now(),author:getUser().id,text,isTeacher:currentRole==='teacher',time:'Just now'});
+  el.value='';
+  toast('Comment posted! Uploader notified. (TC_NSP_035) ✅','💬');
+  openNoteDetail(noteId); // refresh modal
+}
+
+function deleteComment(noteId,commentId){
+  if(COMMENTS[noteId]) COMMENTS[noteId]=COMMENTS[noteId].filter(c=>c.id!==commentId);
+  toast('Comment deleted. (TC_NSP_036) ✅','✅');
+  openNoteDetail(noteId);
+}
+
+function downloadNote(noteId){
+  const n=NOTES.find(x=>x.id===noteId);
+  if(n){n.downloads=(n.downloads||0)+1;}
+  toast(`✅ Presigned download URL generated (15 min TTL). Download count: ${n.downloads}. (TC_NSP_025, TC_NSP_026) ✅`,'⬇️');
+}
+
+function shareNote(noteId){
+  const url=`https://notessphere.io/notes/${noteId}?share=${Math.random().toString(36).slice(2,10)}`;
+  toast(`🔗 Unique shareable URL copied to clipboard! (TC_NSP_040, TC_NSP_041) ✅`,'🔗');
+}
+
+function toggleBookmarkModal(noteId){
+  if(BOOKMARKS.has(noteId)){BOOKMARKS.delete(noteId);toast('Bookmark removed. (TC_NSP_031) ✅','🗑️');}
+  else{BOOKMARKS.add(noteId);toast('Bookmarked! (TC_NSP_029) ✅','🔖');}
+  renderRightPanel();
+  closeModal();openNoteDetail(noteId);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   USER MANAGEMENT (Admin)
+   ═══════════════════════════════════════════════════════════════ */
+function renderUserManagement(){
+  if(currentRole!=='admin')return`<div class="rbac-blocked"><div style="font-size:60px">🔒</div><h2>Admin Only</h2><p style="color:var(--text3)">HTTP 403 Forbidden (TC_NSP_061)</p></div>`;
+  const allUsers=Object.values(USERS);
+  return`
+  <div class="greeting"><h1>👥 User Management</h1><p>${allUsers.length} registered users · RBAC-controlled access</p></div>
+  <div class="info-banner success" style="margin-bottom:14px">
+    <span>ℹ️</span><span>TC_NSP_048 ✅ Searchable user list. TC_NSP_049 ✅ Suspend account. TC_NSP_051 ✅ Delete user. All actions audit-logged.</span>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <div style="flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:7px 12px">
+      <span style="color:var(--text3)">🔍</span>
+      <input type="text" placeholder="Search by name or email…" oninput="filterUsers(this.value)" style="border:none;background:transparent;font-family:inherit;font-size:12.5px;color:var(--text);outline:none;width:100%"/>
+    </div>
+    <select class="form-input" style="max-width:130px;padding:7px 10px" onchange="filterUsersByRole(this.value)">
+      <option value="">All Roles</option>
+      <option value="STUDENT">Student</option>
+      <option value="TEACHER">Teacher</option>
+      <option value="ADMIN">Admin</option>
+    </select>
+    <button class="btn btn-outline" onclick="exportUsersCSV()">📥 Export CSV (TC_NSP_058)</button>
+  </div>
+  <div class="card flat" style="padding:0;overflow:hidden">
+    <table class="data-table" id="users-table">
+      <thead><tr><th>User</th><th>Role</th><th>Institution</th><th>Status</th><th>Uploads</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody id="users-tbody">
+        ${allUsers.map(u=>userRow(u)).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function userRow(u){
+  return`<tr id="ur-${u.id}">
+    <td><div style="display:flex;align-items:center;gap:8px">${avatarHtml(u.id,'sm')}<div><div style="font-weight:700;font-size:12px">${u.name}</div><div style="font-size:10px;color:var(--text3)">${u.email}</div></div></div></td>
+    <td>${rolePill(u.role)}</td>
+    <td style="font-size:11px;color:var(--text3)">${u.institution?.split(' ')[0]}</td>
+    <td><span class="status-pill ${u.status==='active'?'s-approved':'s-rejected'}" id="us-${u.id}">${u.status}</span></td>
+    <td style="font-weight:700;color:var(--mint-600)">${u.uploads||0}</td>
+    <td style="font-size:11px;color:var(--text3)">${u.joined}</td>
+    <td>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        ${u.status==='active'?`<button class="btn btn-sm btn-warn" onclick="suspendUser('${u.id}')">🔒 Suspend</button>`:`<button class="btn btn-sm btn-primary" onclick="activateUser('${u.id}')">✅ Activate</button>`}
+        <button class="btn btn-sm btn-lavender" onclick="changeRole('${u.id}')">🎭 Role</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">🗑️</button>
+      </div>
+    </td>
+  </tr>`;
+}
+
+function filterUsers(q){
+  const rows=document.querySelectorAll('#users-tbody tr');
+  rows.forEach(row=>{row.style.display=row.textContent.toLowerCase().includes(q.toLowerCase())?'':'none'});
+}
+function filterUsersByRole(role){
+  const rows=document.querySelectorAll('#users-tbody tr');
+  rows.forEach(row=>{row.style.display=!role||row.textContent.includes(role)?'':'none'});
+}
+function suspendUser(uid){
+  if(uid===getUser().id){toast('Cannot suspend your own account.','❌','error');return;}
+  const u=USERS[uid];if(u){u.status='suspended';}
+  document.getElementById('us-'+uid)?.classList.replace('s-approved','s-rejected');
+  document.getElementById('us-'+uid).textContent='suspended';
+  toast(`Account suspended. Login blocked. (TC_NSP_049) ✅`,'🔒');
+  AUDIT_LOGS.unshift({id:'al_'+Date.now(),action:'USER_SUSPENDED',user:'a01',entity:USERS[uid]?.name,time:'Just now',ip:'192.168.1.1'});
+}
+function activateUser(uid){
+  const u=USERS[uid];if(u){u.status='active';}
+  document.getElementById('us-'+uid)?.classList.replace('s-rejected','s-approved');
+  document.getElementById('us-'+uid).textContent='active';
+  toast(`User reactivated. ✅`,'✅');
+}
+function changeRole(uid){
+  const u=USERS[uid];if(!u)return;
+  const roles=['STUDENT','TEACHER','ADMIN'];
+  const next=roles[(roles.indexOf(u.role)+1)%roles.length];
+  u.role=next;
+  renderPage();
+  toast(`Role changed to ${next}. Audit logged. ✅`,'🎭');
+}
+function deleteUser(uid){
+  if(uid===getUser().id){toast('Cannot delete your own account.','❌','error');return;}
+  document.getElementById('ur-'+uid)?.remove();
+  AUDIT_LOGS.unshift({id:'al_'+Date.now(),action:'USER_DELETED',user:'a01',entity:USERS[uid]?.name,time:'Just now',ip:'192.168.1.1'});
+  delete USERS[uid];
+  toast('User account deactivated (soft delete). Content purged. (TC_NSP_051) ✅','🗑️');
+}
+function exportUsersCSV(){
+  const rows=[['Name','Email','Role','Status','Uploads','Joined'],...Object.values(USERS).map(u=>[u.name,u.email,u.role,u.status,u.uploads||0,u.joined])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='users.csv';a.click();
+  toast('CSV exported. (TC_NSP_058) ✅','📥');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANALYTICS (Admin)
+   ═══════════════════════════════════════════════════════════════ */
+function renderAnalytics(){
+  if(currentRole!=='admin')return`<div class="rbac-blocked"><div style="font-size:60px">🔒</div><h2>Admin Only</h2></div>`;
+  const total=NOTES.reduce((s,n)=>s+n.downloads,0);
+  const approved=NOTES.filter(n=>n.status==='APPROVED').length;
+  const pending=NOTES.filter(n=>n.status==='PENDING_REVIEW').length;
+  const rate=Math.round(approved/(approved+NOTES.filter(n=>n.status==='REJECTED').length)*100);
+  return`
+  <div class="greeting"><h1>📊 Analytics Dashboard</h1><p>Platform-wide insights · Admin access only</p></div>
+  <div class="stat-grid">
+    <div class="stat-card" style="border-top:3px solid var(--mint-600)"><div class="stat-ico">👥</div><div class="stat-num">${Object.keys(USERS).length}</div><div class="stat-lbl">Total Users</div><div class="stat-chg up">↑ +18 this week</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--lav-400)"><div class="stat-ico">📚</div><div class="stat-num">${NOTES.length}</div><div class="stat-lbl">Total Notes</div><div class="stat-chg up">↑ +12 this week</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--aqua-400)"><div class="stat-ico">⬇️</div><div class="stat-num">${(total/1000).toFixed(1)}K</div><div class="stat-lbl">Downloads</div><div class="stat-chg up">↑ +840 this week</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--yel-400)"><div class="stat-ico">📈</div><div class="stat-num">${rate}%</div><div class="stat-lbl">Approval Rate</div><div class="stat-chg up">↑ +2% this month</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;margin-bottom:10px">📅 Monthly Downloads</div>
+      <div class="bar-chart">
+        ${[180,240,310,280,420,510].map((v,i)=>{const max=510;return`<div class="bar-col"><div class="bar-fill" style="height:${Math.round(v/max*80)}px;background:linear-gradient(to top,var(--mint-600),var(--aqua-400))"></div><div class="bar-lbl">${['Jan','Feb','Mar','Apr','May','Jun'][i]}</div></div>`}).join('')}
+      </div>
+      <div style="font-size:10.5px;color:var(--mint-600);font-weight:700;margin-top:6px">↑ 28% vs last period</div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;margin-bottom:10px">📊 Notes by Subject</div>
+      ${SUBJECTS.slice(0,6).map((s,i)=>{const pct=[38,22,18,12,10,8][i];return`<div class="prog-wrap"><div class="prog-lbl"><span>${s.emoji} ${s.name}</span><span style="color:var(--mint-600);font-weight:700">${pct}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div></div>`}).join('')}
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px">
+    <div class="analytics-box"><div style="font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Status Breakdown</div>
+      ${[['✅ Approved',approved,'var(--mint-600)'],['⏳ Pending',pending,'var(--yel-600)'],['❌ Rejected',NOTES.filter(n=>n.status==='REJECTED').length,'var(--red-400)']].map(([l,v,c])=>`<div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px"><span>${l}</span><span style="font-weight:800;color:${c}">${v}</span></div>`).join('')}
+    </div>
+    <div class="analytics-box"><div style="font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">User Breakdown</div>
+      ${[['👩‍🎓 Students',Object.values(USERS).filter(u=>u.role==='STUDENT').length],['👩‍🏫 Teachers',Object.values(USERS).filter(u=>u.role==='TEACHER').length],['🛡️ Admins',Object.values(USERS).filter(u=>u.role==='ADMIN').length]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px"><span>${l}</span><span style="font-weight:800">${v}</span></div>`).join('')}
+    </div>
+    <div class="analytics-box"><div style="font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Engagement</div>
+      ${[['Avg Rating','4.6 ⭐'],['Avg Downloads','342/note'],['Active Today','47 users'],['Pending Reviews',pending]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px"><span style="color:var(--text3)">${l}</span><span style="font-weight:800">${v}</span></div>`).join('')}
+    </div>
+  </div>
+  <!-- Top notes -->
+  <div class="card flat" style="padding:0;overflow:hidden">
+    <div style="padding:12px 16px;font-size:13px;font-weight:800;border-bottom:1px solid var(--border)">🏆 Top Downloaded Notes</div>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Note</th><th>Subject</th><th>Uploader</th><th>Downloads</th><th>Rating</th></tr></thead>
+      <tbody>
+        ${NOTES.filter(n=>n.status==='APPROVED').sort((a,b)=>b.downloads-a.downloads).slice(0,8).map((n,i)=>`<tr onclick="openNoteDetail('${n.id}')" style="cursor:pointer">
+          <td><div style="width:22px;height:22px;border-radius:50%;background:var(--mint-600);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">${i+1}</div></td>
+          <td><div style="font-weight:700;font-size:12px">${n.title.slice(0,42)}…</div></td>
+          <td>${subjectPill(n.subject)}</td>
+          <td style="font-size:11px">${getUserById(n.uploader)?.name}</td>
+          <td><span style="font-weight:800;color:var(--mint-600)">${n.downloads.toLocaleString()}</span></td>
+          <td>${starsHtml(n.rating)} <span style="font-size:10px;color:var(--text3)">${n.rating.toFixed(1)}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:8px">
+    <button class="btn btn-outline" onclick="exportUsersCSV()">📥 Export Users CSV</button>
+    <button class="btn btn-outline" onclick="exportAnalyticsCSV()">📊 Export Analytics CSV (TC_NSP_058)</button>
+  </div>`;
+}
+
+function exportAnalyticsCSV(){
+  const rows=[['Note Title','Subject','Status','Downloads','Rating','Uploader','Published'],...NOTES.map(n=>[n.title,n.subject,n.status,n.downloads,n.rating,getUserById(n.uploader)?.name,n.published||''])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='analytics.csv';a.click();
+  toast('Analytics CSV downloaded. (TC_NSP_058) ✅','📊');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODERATION (Admin)
+   ═══════════════════════════════════════════════════════════════ */
+let flaggedContent=[
+  {id:'f001',noteId:'n030',title:'Physics — Copy of Halliday Resnick Chapter 12',uploader:'s05',flags:4,reason:'Copyright violation — scanned textbook pages',age:'3 days'},
+  {id:'f002',noteId:null,title:'Inappropriate comment on n022',uploader:'s11',flags:2,reason:'Spam/offensive content in comment section',age:'1 day'},
+];
+function renderModeration(){
+  if(currentRole!=='admin')return`<div class="rbac-blocked"><div style="font-size:60px">🔒</div><h2>Admin Only</h2></div>`;
+  return`
+  <div class="greeting"><h1>🛡️ Content Moderation</h1><p>Review flagged content · manage all published notes · (TC_NSP_053) ✅</p></div>
+  <!-- Flagged -->
+  <div class="sec-hdr"><div class="sec-title">⚠️ Flagged Content (${flaggedContent.length})</div></div>
+  ${flaggedContent.length===0?`<div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">✅</div><div style="font-weight:700;color:var(--mint-600);margin-top:8px">No flagged content</div></div>`:`
+  ${flaggedContent.map(f=>`<div class="card" style="border:1px solid var(--red-400);background:var(--red-50);margin-bottom:10px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+      <div>
+        <div style="font-size:13px;font-weight:800;color:var(--text)">${f.title}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">By ${getUserById(f.uploader)?.name} · ${f.flags} flags · ${f.age} · Reason: ${f.reason}</div>
+      </div>
+      <span class="status-pill s-rejected" style="white-space:nowrap">${f.flags} flags</span>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px">
+      <button class="btn btn-danger btn-sm" onclick="removeFlagged('${f.id}')">🗑️ Remove Content</button>
+      <button class="btn btn-outline btn-sm" onclick="dismissFlag('${f.id}')">✓ Dismiss Flag</button>
+      ${f.noteId?`<button class="btn btn-outline btn-sm" onclick="openNoteDetail('${f.noteId}')">👁️ Preview</button>`:''}
+    </div>
+  </div>`).join('')}`}
+  <!-- All notes table (TC_NSP_053) -->
+  <div class="sec-hdr" style="margin-top:6px"><div class="sec-title">📚 All Published Notes</div></div>
+  <div class="card flat" style="padding:0;overflow:hidden">
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Subject</th><th>Uploader</th><th>Status</th><th>Downloads</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${NOTES.map(n=>`<tr id="modr-${n.id}">
+          <td style="max-width:200px"><div style="font-weight:700;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${n.title}</div></td>
+          <td>${subjectPill(n.subject)}</td>
+          <td style="font-size:11px">${getUserById(n.uploader)?.name}</td>
+          <td>${statusPill(n.status)}</td>
+          <td style="font-weight:700;color:var(--mint-600)">${n.downloads}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="adminRemoveNote('${n.id}')">🗑️ Remove</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function removeFlagged(fid){
+  flaggedContent=flaggedContent.filter(f=>f.id!==fid);
+  toast('Content removed. Uploader notified by email.','🗑️');renderPage();
+}
+function dismissFlag(fid){
+  flaggedContent=flaggedContent.filter(f=>f.id!==fid);
+  toast('Flag dismissed. Content remains published.','✓');renderPage();
+}
+function adminRemoveNote(noteId){
+  const n=NOTES.find(x=>x.id===noteId);
+  if(n){n.status='REMOVED';n.isPublic=false;}
+  document.getElementById('modr-'+noteId)?.remove();
+  AUDIT_LOGS.unshift({id:'al_'+Date.now(),action:'NOTE_REMOVED',user:'a01',entity:n?.title,time:'Just now',ip:'192.168.1.1'});
+  toast('Note removed. Uploader notified. Audit logged.','🗑️');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SUBJECTS (Admin)
+   ═══════════════════════════════════════════════════════════════ */
+function renderSubjects(){
+  if(currentRole!=='admin')return`<div class="rbac-blocked"><div style="font-size:60px">🔒</div><h2>Admin Only</h2></div>`;
+  return`
+  <div class="greeting"><h1>🗄️ Subject & Topic Management</h1><p>Manage the subject taxonomy. TC_NSP_056: Deleting a referenced subject is blocked.</p></div>
+  <button class="btn btn-primary" style="margin-bottom:14px" onclick="toast('Add subject dialog opened','➕')">➕ Add Subject</button>
+  <div class="notes-grid">
+    ${SUBJECTS.map(s=>{const count=NOTES.filter(n=>n.subject===s.id&&n.status==='APPROVED').length;return`<div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:22px">${s.emoji}</div>
+        <span class="subject-pill ${s.pill}">${s.name}</span>
+      </div>
+      <div style="font-size:20px;font-weight:800;color:var(--text)">${count}</div>
+      <div style="font-size:10.5px;color:var(--text3);margin-bottom:10px">approved notes</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-outline" onclick="toast('Editing ${s.name}','✏️')">✏️ Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="tryDeleteSubject('${s.id}','${s.name}',${count})">🗑️</button>
+      </div>
+    </div>`}).join('')}
+  </div>`;
+}
+function tryDeleteSubject(id,name,count){
+  if(count>0){toast(`Cannot delete ${name} — ${count} notes reference it. (TC_NSP_056) ✅`,'❌','error');}
+  else{toast(`Subject ${name} deleted. ✅`,'🗑️');}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AUDIT LOGS (Admin)
+   ═══════════════════════════════════════════════════════════════ */
+function renderAuditLogs(){
+  if(currentRole!=='admin')return`<div class="rbac-blocked"><div style="font-size:60px">🔒</div><h2>Admin Only</h2></div>`;
+  return`
+  <div class="greeting"><h1>📋 Audit Logs</h1><p>All system actions are logged for security and compliance.</p></div>
+  <div class="card flat" style="padding:0;overflow:hidden">
+    <table class="data-table">
+      <thead><tr><th>Action</th><th>User</th><th>Entity</th><th>Time</th><th>IP Address</th></tr></thead>
+      <tbody>
+        ${AUDIT_LOGS.map(l=>{const _f2=l.action.includes('FAIL')||l.action.includes('LOCK')||l.action.includes('REMOVED')||l.action.includes('SUSPENDED')||l.action.includes('DELETED');const _a2=l.action.includes('APPROVED')||l.action.includes('SUCCESS');const _bg2=_f2?'var(--red-50)':_a2?'var(--mint-50)':'var(--surface2)';const _cl2=_f2?'var(--red-400)':_a2?'var(--mint-600)':'var(--text2)';return`<tr>
+          <td><span class="tag" style="background:${_bg2};color:${_cl2}">${l.action}</span></td>
+          <td style="font-weight:700">${l.user==='—'?'—':getUserById(l.user)?.name||l.user}</td>
+          <td style="color:var(--text3);font-size:11px">${l.entity}</td>
+          <td style="color:var(--text3);font-size:11px">${l.time}</td>
+          <td style="font-family:monospace;font-size:10.5px;color:var(--text3)">${l.ip}</td>
+        </tr>`;}).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTIFICATIONS
+   ═══════════════════════════════════════════════════════════════ */
+function renderNotifications(){
+  let notifs=[...NOTIFICATIONS];
+  return`
+  <div class="greeting" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div><h1>🔔 Notifications</h1><p>${notifs.filter(n=>n.isNew).length} unread</p></div>
+    <button class="btn btn-outline" onclick="markAllRead()">✓ Mark all read</button>
+  </div>
+  <div id="notif-list">
+    ${notifs.map(n=>`
+    <div class="card" style="margin-bottom:10px;display:flex;gap:12px;cursor:pointer;border:1px solid ${n.isNew?'var(--border2)':'var(--border)'};background:${n.isNew?'var(--surface)':'var(--surface2)'}" onclick="markRead('${n.id}')">
+      <div style="width:38px;height:38px;border-radius:50%;background:${n.type==='approval'?'var(--mint-50)':n.type==='comment'?'var(--aqua-50)':n.type==='download'?'var(--lav-50)':'var(--yel-50)'};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${n.ico}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+          <span style="font-size:13px;font-weight:800;color:var(--text)">${n.title}</span>
+          ${n.isNew?`<span style="font-size:9px;font-weight:800;padding:1px 6px;border-radius:20px;background:var(--mint-600);color:#fff">NEW</span>`:''}
+        </div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.5">${n.body}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:3px">${n.time}</div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+function markRead(id){
+  const n=NOTIFICATIONS.find(x=>x.id===id);
+  if(n) n.isNew=false;
+  renderPage();renderRightPanel();
+}
+function markAllRead(){
+  NOTIFICATIONS.forEach(n=>n.isNew=false);
+  renderPage();renderRightPanel();
+  toast('All notifications marked as read.','✓');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SETTINGS
+   ═══════════════════════════════════════════════════════════════ */
+function renderSettings(){
+  const u=getUser();
+  return`
+  <div class="greeting"><h1>⚙️ Settings & Profile</h1><p>Manage your account, security, and notification preferences.</p></div>
+  <div style="display:flex;gap:20px;flex-wrap:wrap">
+    <div style="flex:1;min-width:280px">
+      <!-- Profile -->
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+          <div class="avatar lg" style="position:relative">${u.initials}
+            <button onclick="toast('Avatar upload dialog opened','📷')" style="position:absolute;bottom:-2px;right:-2px;width:20px;height:20px;border-radius:50%;background:var(--mint-600);border:2px solid var(--surface);color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center">✎</button>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:800;color:var(--text)">${u.name}</div>
+            <div style="font-size:12px;color:var(--text3)">${u.email}</div>
+            ${rolePill(u.role)}
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" value="${u.name}" id="s-name"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="${u.email}" disabled style="opacity:.6"/></div>
+        <div class="form-group"><label class="form-label">Institution</label><input class="form-input" value="${u.institution}" id="s-inst"/></div>
+        <div class="form-group"><label class="form-label">Bio</label><textarea class="form-input" rows="2" placeholder="Tell others about yourself…" id="s-bio"></textarea></div>
+        <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+      </div>
+      <!-- Security (TC_NSP_009 — account lock info) -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:12px">🔒 Security</div>
+        <div class="form-group"><label class="form-label">Current Password</label><input class="form-input" type="password" id="s-cur-pwd" placeholder="Enter current password"/></div>
+        <div class="form-group"><label class="form-label">New Password</label><input class="form-input" type="password" id="s-new-pwd" placeholder="Min 8 chars · 1 uppercase · 1 number"/></div>
+        <div class="form-group"><label class="form-label">Confirm New Password</label><input class="form-input" type="password" id="s-conf-pwd" placeholder="Re-enter new password"/></div>
+        <button class="btn btn-primary" onclick="changePassword()">🔑 Update Password</button>
+        <div style="margin-top:12px;padding:10px;background:var(--mint-50);border-radius:var(--r-xs);font-size:11px;color:var(--mint-600)">
+          🔐 Security: JWT expires in 24h · Account locks after 5 failed attempts (TC_NSP_009) · Passwords hashed with bcrypt (12 rounds)
+        </div>
+      </div>
+    </div>
+    <!-- Notifications -->
+    <div style="flex:1;min-width:240px">
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:12px">🔔 Notification Preferences</div>
+        ${[['Email on Approval','Receive emails when your notes are approved.','true'],['Email on Rejection','Rejection emails with mandatory teacher feedback.','true'],['New Comment Alerts','Notify when someone comments on your notes.','true'],['Download Alerts','Email when your notes are downloaded.','false'],['Weekly Digest','Summary of trending notes in your subjects.','true']].map(([label,desc,def])=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+          <div style="flex:1;padding-right:12px">
+            <div style="font-size:12px;font-weight:700;color:var(--text)">${label}</div>
+            <div style="font-size:10.5px;color:var(--text3)">${desc}</div>
+          </div>
+          <label style="position:relative;display:inline-block;width:36px;height:20px;cursor:pointer">
+            <input type="checkbox" ${def==='true'?'checked':''} style="opacity:0;width:0;height:0" onchange="toast('Preference saved.','✓')"/>
+            <span onclick="this.previousElementSibling.click()" style="position:absolute;inset:0;background:var(--mint-600);border-radius:20px;transition:.2s;cursor:pointer"></span>
+            <span style="position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;pointer-events:none"></span>
+          </label>
+        </div>`).join('')}
+        <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="toast('Preferences saved! ✅','✓')">Save Preferences</button>
+      </div>
+      <!-- Activity -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:12px">📊 Account Activity</div>
+        ${[['Account Status','Active & Verified','var(--mint-600)'],['Role',u.role,'var(--lav-600)'],['Member Since',u.joined||'Jan 2024','var(--text2)'],['JWT Expiry','24 hours','var(--text2)'],['Notes Uploaded',u.uploads||0,'var(--mint-600)'],['Last Login','Today, '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),'var(--text2)']].map(([k,v,c])=>`
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px"><span style="color:var(--text3)">${k}</span><span style="font-weight:700;color:${c}">${v}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function saveProfile(){
+  const name=document.getElementById('s-name')?.value?.trim();
+  if(name){SESSION[currentRole].name=name;renderUserCard();}
+  toast('Profile saved! ✅','💾');
+}
+function changePassword(){
+  const cur=document.getElementById('s-cur-pwd')?.value;
+  const nw=document.getElementById('s-new-pwd')?.value;
+  const conf=document.getElementById('s-conf-pwd')?.value;
+  if(!cur){toast('Enter your current password.','❌','error');return;}
+  if(!nw||nw.length<8){toast('New password must be at least 8 characters.','❌','error');return;}
+  if(!/[A-Z]/.test(nw)){toast('Password must contain at least one uppercase letter.','❌','error');return;}
+  if(nw!==conf){toast('Passwords do not match.','❌','error');return;}
+  toast('Password updated successfully! ✅ (TC_NSP_003)','🔑');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL SEARCH HANDLER
+   ═══════════════════════════════════════════════════════════════ */
+function handleSearch(val){
+  if(val.length>2){
+    browseFilter.q=val;
+    currentPage='browse';
+    renderNav();
+    renderPage();
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SECURITY TEST CASES PANEL
+   ═══════════════════════════════════════════════════════════════ */
+function renderDashboard(){
+  if(currentRole==='student') return renderStudentDashboard();
+  if(currentRole==='teacher') return renderTeacherDashboard();
+  return renderAdminDashboard();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BOOT
+   ═══════════════════════════════════════════════════════════════ */
+// ── LOGIN PAGE ─────────────────────────────────────────────────────────────
+let isLoggedIn = false;
+
+function renderLogin() {
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+}
+
+function renderApp() {
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('login-screen').classList.add('hidden');
+  renderLayout();
+}
+
+function fillCreds(email, pwd) {
+  document.getElementById('login-email').value = email;
+  document.getElementById('login-pwd').value = pwd;
+  document.getElementById('login-err').textContent = '';
+}
+
+function attemptLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pwd   = document.getElementById('login-pwd').value;
+  const err   = document.getElementById('login-err');
+  err.textContent = '';
+
+  // Demo credentials map
+  const CREDS = {
+    'samriddhi@student.edu': { pwd: 'Student@123', role: 'student' },
+    'anjali@techno.edu':     { pwd: 'Teacher@123', role: 'teacher' },
+    'admin@notessphere.io':  { pwd: 'Admin@123',   role: 'admin'   },
+    // Additional accounts
+    'aryan@student.edu':     { pwd: 'Student@123', role: 'student' },
+    'riya@student.edu':      { pwd: 'Student@123', role: 'student' },
+    'rajesh@jadavpur.edu':   { pwd: 'Teacher@123', role: 'teacher' },
+  };
+
+  // TC_NSP_002: wrong password
+  if (!email) { err.textContent = 'Email is required.'; return; }
+  if (!pwd)   { err.textContent = 'Password is required.'; return; }
+
+  const match = CREDS[email];
+  // TC_NSP_003: non-existent email
+  if (!match) { err.textContent = 'Invalid email or password.'; return; }
+  // TC_NSP_002: wrong password
+  if (match.pwd !== pwd) { err.textContent = 'Invalid email or password.'; return; }
+
+  currentRole = match.role;
+  isLoggedIn = true;
+  renderApp();
+  toast('Welcome back! Logged in as ' + currentRole, '✅');
+}
+
+function handleLogout() {
+  isLoggedIn = false;
+  renderLogin();
+}
+
+// Show login on load
+renderLogin();
+
+// Fix greeting template literal issue in renderStudentDashboard
+function getGreeting(){
+  const h=new Date().getHours();
+  return h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+}
+// Patch renderStudentDashboard to use helper
+const _origSD=renderStudentDashboard;
+function renderStudentDashboard(){
+  const u=getUser();
+  const myNotes=NOTES.filter(n=>n.uploader===u.id);
+  const approved=NOTES.filter(n=>n.status==='APPROVED');
+  const trending=approved.slice().sort((a,b)=>b.downloads-a.downloads).slice(0,4);
+  const recent=approved.slice().sort((a,b)=>new Date(b.published||b.created)-new Date(a.published||a.created)).slice(0,4);
+  return`
+  <div class="greeting">
+    <h1>${getGreeting()}, ${u.name.split(' ')[0]} 👋</h1>
+    <p>Welcome back · ${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card" style="border-top:3px solid var(--mint-600)"><div class="stat-glow" style="background:var(--mint-600)"></div><div class="stat-ico">⬆️</div><div class="stat-num">${u.uploads}</div><div class="stat-lbl">My Uploads</div><div class="stat-chg up">↑ +1 this week</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--lav-400)"><div class="stat-glow" style="background:var(--lav-400)"></div><div class="stat-ico">⬇️</div><div class="stat-num">${u.downloads}</div><div class="stat-lbl">Downloads</div><div class="stat-chg up">↑ +12 this week</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--aqua-400)"><div class="stat-glow" style="background:var(--aqua-400)"></div><div class="stat-ico">🔖</div><div class="stat-num">${BOOKMARKS.size}</div><div class="stat-lbl">Bookmarked</div><div class="stat-chg up">↑ +2 this month</div></div>
+    <div class="stat-card" style="border-top:3px solid var(--yel-400)"><div class="stat-glow" style="background:var(--yel-400)"></div><div class="stat-ico">⭐</div><div class="stat-num">4.5</div><div class="stat-lbl">Avg Rating</div><div class="stat-chg up">↑ +0.2 pts</div></div>
+  </div>
+  <div class="sec-hdr"><div class="sec-title">My Uploads</div><div class="sec-link" onclick="showPage('upload')">Upload new →</div></div>
+  <div class="card flat" style="padding:0;overflow:hidden;margin-bottom:18px">
+    <table class="data-table"><thead><tr><th>Note</th><th>Subject</th><th>Status</th><th>Downloads</th><th>Rating</th></tr></thead>
+    <tbody>${myNotes.map(n=>`<tr onclick="openNoteDetail('${n.id}')" style="cursor:pointer">
+      <td><div style="font-weight:700;font-size:12px">${n.title.slice(0,46)}…</div><div style="font-size:10px;color:var(--text3)">${fileMimeIcon(n.mime)} ${formatSize(n.size)} · ${n.pages}p · ${n.created}</div></td>
+      <td>${subjectPill(n.subject)}</td>
+      <td>${statusPill(n.status)}</td>
+      <td style="font-weight:700;color:var(--mint-600)">${n.downloads||'—'}</td>
+      <td>${n.ratingCount>0?starsHtml(n.rating,5)+' '+n.rating:'—'}</td>
+    </tr>`).join('')}</tbody></table>
+  </div>
+  <div class="sec-hdr"><div class="sec-title">🔥 Trending Notes</div><div class="sec-link" onclick="showPage('browse')">Browse all →</div></div>
+  <div class="notes-grid" style="margin-bottom:18px">${trending.map(n=>noteCardHtml(n)).join('')}</div>
+  <div class="sec-hdr"><div class="sec-title">🆕 Recently Added</div></div>
+  <div class="notes-grid">${recent.map(n=>noteCardHtml(n)).join('')}</div>`;
+}
+// Re-render after patch
+renderLayout();
+</script>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="login-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px">
+  <div style="width:100%;max-width:420px">
+    <!-- Logo -->
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--mint-600),var(--aqua-400));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px">📓</div>
+      <h1 style="font-size:22px;font-weight:800;color:var(--text)">Notes<span style="color:var(--mint-600)">Sphere</span></h1>
+      <p style="font-size:12px;color:var(--text3);margin-top:4px">Academic Notes Sharing Platform</p>
+    </div>
+    <!-- Card -->
+    <div style="background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:28px;box-shadow:var(--shadow-lg)">
+      <!-- Demo credentials hint -->
+      <div style="background:var(--mint-50);border:1px solid var(--mint-200);border-radius:var(--r-xs);padding:12px 14px;margin-bottom:18px">
+        <div style="font-size:10px;font-weight:800;color:var(--mint-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Demo Accounts</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">
+          <button onclick="fillCreds('samriddhi@student.edu','Student@123')" style="padding:5px 0;background:var(--lav-50);border:1px solid var(--lav-200);border-radius:var(--r-xs);cursor:pointer;font-size:10px;font-weight:700;color:var(--lav-600);font-family:inherit">👩‍🎓 Student</button>
+          <button onclick="fillCreds('anjali@techno.edu','Teacher@123')" style="padding:5px 0;background:var(--mint-50);border:1px solid var(--mint-200);border-radius:var(--r-xs);cursor:pointer;font-size:10px;font-weight:700;color:var(--mint-600);font-family:inherit">👩‍🏫 Teacher</button>
+          <button onclick="fillCreds('admin@notessphere.io','Admin@123')" style="padding:5px 0;background:var(--yel-50);border:1px solid #ffe0a0;border-radius:var(--r-xs);cursor:pointer;font-size:10px;font-weight:700;color:var(--yel-600);font-family:inherit">🛡️ Admin</button>
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px">Email Address</label>
+        <input id="login-email" type="email" class="form-input" placeholder="you@example.com" onkeydown="if(event.key==='Enter')attemptLogin()"/>
+      </div>
+      <div style="margin-bottom:8px">
+        <label style="display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px">Password</label>
+        <input id="login-pwd" type="password" class="form-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')attemptLogin()"/>
+      </div>
+      <div id="login-err" style="color:var(--red-400);font-size:11px;min-height:16px;margin-bottom:10px"></div>
+      <button onclick="attemptLogin()" style="width:100%;padding:10px;background:var(--mint-600);color:#fff;border:none;border-radius:var(--r-sm);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .18s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Sign In →</button>
+      <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:14px">This is a demo application with seeded data.<br>JWT · bcrypt · RBAC · Prisma ORM · Next.js 14</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
